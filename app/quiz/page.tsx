@@ -24,6 +24,7 @@ import { QUIZ_QUESTIONS, QuizQuestion } from '@/lib/quizData';
 import { QuizCard } from '@/components/QuizCard';
 import { SubjectMockExam, SubjectType } from '@/components/SubjectMockExam';
 import { ChapterReviewExercises } from '@/components/ChapterReviewExercises';
+import { Past20YearsTriArchive } from '@/components/Past20YearsTriArchive';
 import { getStoredProfile, setStoredProfile } from '@/lib/supabase';
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -48,16 +49,23 @@ const thaiToNum = (str?: string) => {
 function QuizPageContent() {
   const searchParams = useSearchParams();
   const initialGradeParam = searchParams.get('grade') as 'ตรี' | 'โท' | 'เอก' | null;
-  const initialTabParam = searchParams.get('tab') as 'mock' | 'chapter' | 'free' | 'archive' | null;
+  const initialTabParam = searchParams.get('tab') as 'mock' | 'chapter' | 'free' | 'past20' | 'archive' | null;
 
   // Primary Tab state:
   // 'mock' = แบบทดสอบแยกวิชา (Mock Exam)
   // 'chapter' = แบบฝึกหัดทบทวนประจำบท (Chapter Review)
+  // 'past20' = ข้อสอบสนามหลวงย้อนหลัง ๒๐ ปี เฉพาะนักธรรมชั้นตรี (พิมพ์/ดาวน์โหลด)
   // 'free' = คลังข้อสอบสุ่มทั่วไป (Free Practice)
   // 'archive' = คลังข้อสอบสนามหลวง prawitcho & เกณฑ์
-  const [activeMainTab, setActiveMainTab] = useState<'mock' | 'chapter' | 'free' | 'archive'>(
+  const [activeMainTab, setActiveMainTab] = useState<'mock' | 'chapter' | 'past20' | 'free' | 'archive'>(
     initialTabParam || 'mock'
   );
+
+  useEffect(() => {
+    if (initialTabParam && ['mock', 'chapter', 'past20', 'free', 'archive'].includes(initialTabParam)) {
+      setActiveMainTab(initialTabParam);
+    }
+  }, [initialTabParam]);
 
   const [activeGrade, setActiveGrade] = useState<'ทั้งหมด' | 'ตรี' | 'โท' | 'เอก'>(
     initialGradeParam || 'ตรี'
@@ -157,11 +165,11 @@ function QuizPageContent() {
       </div>
 
       {/* Main Tabs Navigation */}
-      <div className="flex items-center justify-center p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200 max-w-3xl mx-auto shadow-inner overflow-x-auto no-scrollbar">
+      <div className="no-print flex items-center justify-center p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200 max-w-4xl mx-auto shadow-inner overflow-x-auto no-scrollbar">
         
         <button
           onClick={() => setActiveMainTab('mock')}
-          className={`flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
+          className={`flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
             activeMainTab === 'mock'
               ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
               : 'text-slate-600 hover:text-amber-800 hover:bg-white/50'
@@ -173,7 +181,7 @@ function QuizPageContent() {
 
         <button
           onClick={() => setActiveMainTab('chapter')}
-          className={`flex-1 min-w-[150px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
+          className={`flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
             activeMainTab === 'chapter'
               ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
               : 'text-slate-600 hover:text-amber-800 hover:bg-white/50'
@@ -184,8 +192,20 @@ function QuizPageContent() {
         </button>
 
         <button
+          onClick={() => setActiveMainTab('past20')}
+          className={`flex-1 min-w-[165px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
+            activeMainTab === 'past20'
+              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+              : 'text-emerald-800 hover:bg-emerald-50'
+          }`}
+        >
+          <FileText className="w-4 h-4 shrink-0" />
+          <span>ข้อสอบ ๒๐ ปี (น.ธ. ตรี)</span>
+        </button>
+
+        <button
           onClick={() => setActiveMainTab('free')}
-          className={`flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
+          className={`flex-1 min-w-[125px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
             activeMainTab === 'free'
               ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
               : 'text-slate-600 hover:text-amber-800 hover:bg-white/50'
@@ -197,7 +217,7 @@ function QuizPageContent() {
 
         <button
           onClick={() => setActiveMainTab('archive')}
-          className={`flex-1 min-w-[150px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
+          className={`flex-1 min-w-[145px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center space-x-1.5 ${
             activeMainTab === 'archive'
               ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
               : 'text-slate-600 hover:text-amber-800 hover:bg-white/50'
@@ -219,6 +239,11 @@ function QuizPageContent() {
       {/* TAB 2: แบบฝึกหัดทบทวนประจำบท (Chapter Review Exercises) */}
       {activeMainTab === 'chapter' && (
         <ChapterReviewExercises />
+      )}
+
+      {/* TAB 2.5: ข้อสอบสนามหลวงย้อนหลัง ๒๐ ปี (เฉพาะนักธรรมชั้นตรี พร้อมพิมพ์ & PDF) */}
+      {activeMainTab === 'past20' && (
+        <Past20YearsTriArchive />
       )}
 
       {/* TAB 3: คลังข้อสอบสุ่มทั่วไป (Free Practice Mode with Filters) */}

@@ -29,6 +29,14 @@ interface InfographicItem {
 export const INFOGRAPHICS_LIST: InfographicItem[] = [
   // ธรรมวิภาค
   {
+    id: 'dhammasuksa-intro',
+    title: 'บทนำธรรมวิภาค & กำเนิดหลักสูตรนักธรรม-ธรรมศึกษา',
+    category: 'dhamma',
+    categoryLabel: 'ธรรมวิภาค',
+    tag: 'บทนำ',
+    summary: 'ทางมาแห่งความสุข ๓ ประการ ธรรมวินัย พระธรรมขันธ์ ๘๔,๐๐๐ และประวัติ พ.ศ. ๒๔๕๕ / ๒๔๗๒'
+  },
+  {
     id: 'sati-sampajanna',
     title: 'สติ และ สัมปชัญญะ (ธรรมมีอุปการะมาก)',
     category: 'dhamma',
@@ -83,6 +91,38 @@ export const INFOGRAPHICS_LIST: InfographicItem[] = [
     categoryLabel: 'ธรรมวิภาค',
     tag: 'หมวด ๓',
     summary: 'รากเหง้าความชั่ว (โลภ โกรธ หลง) ปะทะ รากเหง้าความดี (อโลภะ อโทสะ อโมหะ)'
+  },
+  {
+    id: 'trilaksana-three',
+    title: 'สัปปุริสบัญญัติ ๓ • อธิปไตย ๓ • ไตรลักษณ์ ๓',
+    category: 'dhamma',
+    categoryLabel: 'ธรรมวิภาค',
+    tag: 'หมวด ๓',
+    summary: 'หลักของสัตบุรุษ ความเป็นใหญ่ในการทำดี (ธัมมาธิปไตย) และสามัญญลักษณะ ๓'
+  },
+  {
+    id: 'abhinha-five',
+    title: 'อภิณหปัจจเวกขณะ ๕ (สิ่งที่ควรพิจารณาเนืองๆ)',
+    category: 'dhamma',
+    categoryLabel: 'ธรรมวิภาค',
+    tag: 'หมวด ๕',
+    summary: 'แก่ เจ็บ ตาย พลัดพราก และมีกรรมเป็นของตน ช่วยคลายความประมาทมัวเมา'
+  },
+  {
+    id: 'anupubbi-five',
+    title: 'อนุปุพพิกถา ๕ (เทศนาฟอกอัธยาศัยตามลำดับ)',
+    category: 'dhamma',
+    categoryLabel: 'ธรรมวิภาค',
+    tag: 'หมวด ๕',
+    summary: 'ทานกถา สีลกถา สัคคกถา กามาทีนวกถา และเนกขัมมานิสังสกถา'
+  },
+  {
+    id: 'samparayika-four',
+    title: 'สัมปรายิกัตถประโยชน์ ๔ (ประโยชน์ภายหน้า)',
+    category: 'dhamma',
+    categoryLabel: 'ธรรมวิภาค',
+    tag: 'คิหิปฏิบัติ',
+    summary: 'สัทธาสัมปทา สีลสัมปทา จาคสัมปทา และปัญญาสัมปทา คู่กับหัวใจเศรษฐี ๔'
   },
   {
     id: 'four-noble-truths',
@@ -286,6 +326,22 @@ export const INFOGRAPHICS_LIST: InfographicItem[] = [
     tag: 'พระสาวก',
     summary: 'สารีบุตร (ปัญญา) โมคคัลลานะ (ฤทธิ์) อานนท์ (พหูสูต) มหากัสสปะ (ธุดงค์)'
   },
+  {
+    id: 'patihariya-three',
+    title: 'ปาฏิหาริย์ ๓ ประการ & วรรณกรรมพุทธประวัติ',
+    category: 'buddha',
+    categoryLabel: 'พุทธประวัติ',
+    tag: 'บทนำพุทธประวัติ',
+    summary: 'อิทธิ อาเทศนา และอนุสาสนีปาฏิหาริย์ (ยอดปาฏิหาริย์) พร้อมนิทานกถา ๓ ภาค'
+  },
+  {
+    id: 'tipitaka-three',
+    title: 'โครงสร้างพระไตรปิฎก ๓ ปิฎก (๔๕ เล่ม ๘๔,๐๐๐ พระธรรมขันธ์)',
+    category: 'buddha',
+    categoryLabel: 'พุทธประวัติ',
+    tag: 'อปรกาล',
+    summary: 'พระวินัยปิฎก พระสุตตันตปิฎก พระอภิธรรมปิฎก พร้อมลำดับอรรถกถา-ฎีกา-อนุฎีกา'
+  },
 
   // ศาสนพิธี
   {
@@ -330,6 +386,38 @@ export const INFOGRAPHICS_LIST: InfographicItem[] = [
   },
 
   // วินัยมุข
+  {
+    id: 'vinaya-what-is',
+    title: 'พระวินัยคืออะไร? พุทธบัญญัติ อภิสมาจาร & วิธีตั้งบัญญัติ ๔ ขั้น',
+    category: 'vinai',
+    categoryLabel: 'วินัยมุข',
+    tag: 'รากฐานวินัย',
+    summary: 'พุทธบัญญัติ อภิสมาจาร อุปมาเชือกร้อยดอกไม้ และพุทธประสงค์ ๑๐ ประการ'
+  },
+  {
+    id: 'apatti-what-is',
+    title: 'อาบัติคืออะไร? โทษ ๓ สถาน โทษ ๒ สถาน & โลกวัชชะ-ปัณณัตติวัชชะ',
+    category: 'vinai',
+    categoryLabel: 'วินัยมุข',
+    tag: 'รากฐานอาบัติ',
+    summary: 'ความหมาย "ความต้อง" อเตกิจฉา-สเตกิจฉา สจิตตกะ-อจิตตกะ และโลกวัชชะ-ปัณณัตติวัชชะ'
+  },
+  {
+    id: 'apatti-seven-detailed',
+    title: 'อาบัติ ๗ กอง: ความหมายและคำแปลบาลีครบทุกข้อ',
+    category: 'vinai',
+    categoryLabel: 'วินัยมุข',
+    tag: 'อาบัติ ๗ กอง',
+    summary: 'ปาราชิก (พ่ายแพ้) สังฆาทิเสส ถุลลัจจัย ปาจิตตีย์ ปาฏิเทสนียะ ทุกกฏ ทุพภาษิต'
+  },
+  {
+    id: 'apatti-samutthana-six',
+    title: 'สมุฏฐานแห่งอาบัติ ๖ ทาง และอาการต้องอาบัติ ๖ ประการ',
+    category: 'vinai',
+    categoryLabel: 'วินัยมุข',
+    tag: 'สมุฏฐาน ๖',
+    summary: 'แดนเกิดทางกาย วาจา จิต และ ๖ อาการต้องอาบัติ (ต้องด้วยไม่ละอายเลวที่สุด)'
+  },
   {
     id: 'vinaya-seven-apatti',
     title: 'โครงสร้างพระวินัย สิกขาบท ๒๒๗ และอาบัติ ๗ กอง',

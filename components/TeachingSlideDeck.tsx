@@ -33,8 +33,77 @@ import {
   Presentation,
   Compass,
   FileText,
-  Volume2
+  Volume2,
+  ExternalLink
 } from 'lucide-react';
+
+const toThaiNum = (n: number) => n.toString().replace(/\d/g, (d) => '๐๑๒๓๔๕๖๗๘๙'[Number(d)]);
+
+export type SubjectId = 'dhamma' | 'buddha' | 'ceremony' | 'vinai' | 'kratu';
+
+interface SubjectConfig {
+  id: SubjectId;
+  name: string;
+  shortName: string;
+  icon: string;
+  tagline: string;
+}
+
+const SUBJECT_CONFIGS: SubjectConfig[] = [
+  {
+    id: 'dhamma',
+    name: 'หมวดวิชาธรรม (ธรรมวิภาค & คิหิปฏิบัติ)',
+    shortName: 'วิชาธรรม',
+    icon: '📜',
+    tagline: 'หลักธรรมหมวด ๒ ถึงหมวด ๘, คิหิปฏิบัติ (ทิศ ๖, อบายมุข ๖, มิตรแท้) และธรรมวิภาคระดับอุดมศึกษา'
+  },
+  {
+    id: 'buddha',
+    name: 'หมวดวิชาพุทธประวัติ (๕ กาล ๑๓ ปริเฉท & สังคายนา)',
+    shortName: 'วิชาพุทธประวัติ',
+    icon: '🪷',
+    tagline: 'ชมพูทวีป, ศากยวงศ์, ประสูติ-ตรัสรู้-ปรินิพพาน ๑๓ ปริเฉท และการสังคายนาพระไตรปิฎก ๓ ครั้ง'
+  },
+  {
+    id: 'ceremony',
+    name: 'หมวดวิชาศาสนพิธี (ระเบียบพิธี ๖ บท)',
+    shortName: 'วิชาศาสนพิธี',
+    icon: '🏛️',
+    tagline: 'โต๊ะหมู่บูชา, มารยาทชาวพุทธ, วันสำคัญทางพุทธศาสนา, บุญพิธี, ทานพิธี และพุทธมามกะ'
+  },
+  {
+    id: 'vinai',
+    name: 'หมวดวิชาวินัยบัญญัติ (เบญจศีลเบญจธรรม & วินัยมุข)',
+    shortName: 'วิชาวินัย',
+    icon: '⚖️',
+    tagline: 'เบญจศีล ๕ สิกขาบท, เบญจธรรม ๕ ข้อ และวินัยมุข เล่ม ๑ สิกขาบท ๒๒๗ ข้อ'
+  },
+  {
+    id: 'kratu',
+    name: 'หมวดวิชากระทู้ธรรม (โครงสร้างเรียงความ & ๕ วรรคสุภาษิต)',
+    shortName: 'วิชากระทู้ธรรม',
+    icon: '✍️',
+    tagline: 'โครงสร้างแบบแผนการเขียนเรียงความแก้กระทู้ และ ๕ หมวดสุภาษิตยอดนิยมเก็งสอบสนามหลวง'
+  }
+];
+
+const DIAGRAM_COLOR_MAP: Record<string, string> = {
+  amber: 'bg-amber-50/90 border-amber-200 text-amber-950',
+  emerald: 'bg-emerald-50/90 border-emerald-200 text-emerald-950',
+  blue: 'bg-sky-50/90 border-sky-200 text-sky-950',
+  indigo: 'bg-indigo-50/90 border-indigo-200 text-indigo-950',
+  teal: 'bg-teal-50/90 border-teal-200 text-teal-950',
+  rose: 'bg-rose-50/90 border-rose-200 text-rose-950',
+  purple: 'bg-purple-50/90 border-purple-200 text-purple-950',
+  slate: 'bg-slate-50 border-slate-200 text-slate-900',
+  red: 'bg-red-50/90 border-red-200 text-red-950',
+  cyan: 'bg-cyan-50/90 border-cyan-200 text-cyan-950',
+};
+
+function getDiagramCardStyle(color: string): string {
+  if (color.includes('bg-')) return color;
+  return DIAGRAM_COLOR_MAP[color] || 'bg-amber-50/90 border-amber-200 text-amber-950';
+}
 
 export const TeachingSlideDeck: React.FC = () => {
   const [selectedDeckId, setSelectedDeckId] = useState<string>(NAKDHAMMA_TRI_DECKS[0].id);
@@ -43,6 +112,7 @@ export const TeachingSlideDeck: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showTeacherNotes, setShowTeacherNotes] = useState<boolean>(true);
   const [viewMode, setViewMode] = useState<'slides' | 'mindmap'>('slides');
+  const [zoomedImage, setZoomedImage] = useState<{ url: string; caption?: string; sourceUrl?: string } | null>(null);
   
   // Quiz state per slide: { [slideId]: { selectedOption: number, showResult: boolean } }
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
@@ -54,7 +124,7 @@ export const TeachingSlideDeck: React.FC = () => {
   const [studyMode, setStudyMode] = useState<'self' | 'presenter'>('self');
   const [completedSlides, setCompletedSlides] = useState<Record<string, boolean>>({});
   const [revealedNotes, setRevealedNotes] = useState<Record<number, boolean>>({});
-  const [deckSubjectFilter, setDeckSubjectFilter] = useState<string>('all');
+  const [deckSubjectFilter, setDeckSubjectFilter] = useState<SubjectId>('dhamma');
   const [showIntroModal, setShowIntroModal] = useState<boolean>(false);
 
   useEffect(() => {
@@ -68,6 +138,16 @@ export const TeachingSlideDeck: React.FC = () => {
 
   const currentDeck: SlideDeck = NAKDHAMMA_TRI_DECKS.find((d) => d.id === selectedDeckId) || NAKDHAMMA_TRI_DECKS[0];
   const currentSlide: SlideContent = currentDeck.slides[currentSlideIndex] || currentDeck.slides[0];
+
+  const activeSubject = SUBJECT_CONFIGS.find((s) => s.id === deckSubjectFilter) || SUBJECT_CONFIGS[0];
+  const activeSubjectDecks = NAKDHAMMA_TRI_DECKS.filter((d) => d.subjectId === deckSubjectFilter);
+  const currentDeckInSubjectIndex = activeSubjectDecks.findIndex((d) => d.id === currentDeck.id);
+  const nextDeckInSubject = currentDeckInSubjectIndex >= 0 && currentDeckInSubjectIndex < activeSubjectDecks.length - 1
+    ? activeSubjectDecks[currentDeckInSubjectIndex + 1]
+    : null;
+  const prevDeckInSubject = currentDeckInSubjectIndex > 0
+    ? activeSubjectDecks[currentDeckInSubjectIndex - 1]
+    : null;
 
   const currentDeckSlideKeys = currentDeck.slides.map(s => `${currentDeck.id}-${s.id}`);
   const completedInCurrentDeck = currentDeckSlideKeys.filter(k => completedSlides[k]).length;
@@ -174,7 +254,21 @@ export const TeachingSlideDeck: React.FC = () => {
     }
   };
 
+  const handleSubjectChange = (subjectId: SubjectId) => {
+    setDeckSubjectFilter(subjectId);
+    const firstDeck = NAKDHAMMA_TRI_DECKS.find((d) => d.subjectId === subjectId);
+    if (firstDeck) {
+      setSelectedDeckId(firstDeck.id);
+      setCurrentSlideIndex(0);
+      setIsPlaying(false);
+    }
+  };
+
   const handleDeckChange = (deckId: string) => {
+    const targetDeck = NAKDHAMMA_TRI_DECKS.find((d) => d.id === deckId);
+    if (targetDeck && targetDeck.subjectId !== deckSubjectFilter) {
+      setDeckSubjectFilter(targetDeck.subjectId as SubjectId);
+    }
     setSelectedDeckId(deckId);
     setCurrentSlideIndex(0);
     setIsPlaying(false);
@@ -245,7 +339,7 @@ export const TeachingSlideDeck: React.FC = () => {
                 เลือกบทเรียนและสไลด์ช่วยสอน (นักธรรมชั้นตรี)
               </h2>
               <p className="text-xs text-slate-500">
-                เนื้อหามาตรฐานแม่กองธรรมสนามหลวง แบ่งตาม ๔ หมวดวิชาหลัก
+                เนื้อหามาตรฐานแม่กองธรรมสนามหลวง แบ่งตาม ๕ หมวดวิชาหลัก
               </p>
             </div>
           </div>
@@ -308,107 +402,127 @@ export const TeachingSlideDeck: React.FC = () => {
           </div>
         </div>
 
-        {/* Subject Filter Pills for Decks */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold pt-1 border-t border-amber-100/60">
-          {[
-            { id: 'all', label: `ทั้งหมด (${NAKDHAMMA_TRI_DECKS.length} บท)` },
-            { id: 'dhamma', label: `ธรรมวิภาค (${NAKDHAMMA_TRI_DECKS.filter((d) => d.subjectId === 'dhamma').length})` },
-            { id: 'buddha', label: `พุทธประวัติ (${NAKDHAMMA_TRI_DECKS.filter((d) => d.subjectId === 'buddha').length})` },
-            { id: 'ceremony', label: `ศาสนพิธี (${NAKDHAMMA_TRI_DECKS.filter((d) => d.subjectId === 'ceremony').length})` },
-            { id: 'vinai', label: `เบญจศีล / วินัย (${NAKDHAMMA_TRI_DECKS.filter((d) => d.subjectId === 'vinai').length})` },
-            { id: 'kratu', label: `กระทู้ธรรม (${NAKDHAMMA_TRI_DECKS.filter((d) => d.subjectId === 'kratu').length})` }
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setDeckSubjectFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-xl transition-all ${
-                deckSubjectFilter === tab.id
-                  ? 'bg-amber-600 text-white shadow-xs font-bold'
-                  : 'bg-slate-100 hover:bg-amber-50 text-slate-600'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        {/* 5 Distinct Subject Tabs (แยกหมวดวิชาชัดเจน ไม่ปนกัน) */}
+        <div className="space-y-2 pt-1 border-t border-amber-100/60">
+          <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+            <span>เลือกหมวดวิชาเพื่อเปิดดูชุดสไลด์:</span>
+            <span className="text-amber-800 font-bold">กำลังศึกษา: {activeSubject.name}</span>
+          </div>
 
-        {/* Subject Introduction Card (บทนำประจำวิชาและโครงสร้างหลักสูตร) */}
-        <SubjectIntroductionCard
-          subjectId={deckSubjectFilter as any}
-          onSelectDeck={handleDeckChange}
-        />
-
-        {/* Decks organized by Major Categories / Subjects */}
-        <div className="space-y-6 pt-2">
-          {[
-            { id: 'dhamma', name: 'หมวดวิชาธรรม (ธรรมวิภาค & คิหิปฏิบัติ & อุดมศึกษา)', icon: '📜', badge: '๕ ชุดสไลด์ · ๓๘ สไลด์' },
-            { id: 'buddha', name: 'หมวดวิชาพุทธประวัติ (๕ กาล ๑๓ ปริเฉท)', icon: '🪷', badge: '๔ ชุดสไลด์ · ๒๙ สไลด์' },
-            { id: 'ceremony', name: 'หมวดวิชาศาสนพิธี (ระเบียบพิธี & วันสำคัญ)', icon: '🏛️', badge: '๒ ชุดสไลด์ · ๑๔ สไลด์' },
-            { id: 'vinai', name: 'หมวดวิชาวินัยบัญญัติ (เบญจศีลเบญจธรรม & วินัยมุข)', icon: '⚖️', badge: '๔ ชุดสไลด์ · ๒๖ สไลด์' },
-            { id: 'kratu', name: 'หมวดวิชากระทู้ธรรม (พุทธศาสนสุภาษิต & เรียงความ)', icon: '✍️', badge: '๑ ชุดสไลด์ · ๑๐ สไลด์' }
-          ]
-            .filter((group) => deckSubjectFilter === 'all' || deckSubjectFilter === group.id)
-            .map((group) => {
-              const groupDecks = NAKDHAMMA_TRI_DECKS.filter((d) => d.subjectId === group.id);
-              if (groupDecks.length === 0) return null;
-
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            {SUBJECT_CONFIGS.map((tab) => {
+              const count = NAKDHAMMA_TRI_DECKS.filter((d) => d.subjectId === tab.id).length;
+              const isCurrent = deckSubjectFilter === tab.id;
               return (
-                <div key={group.id} className="space-y-3 bg-slate-50/60 p-4 sm:p-5 rounded-3xl border border-slate-200">
-                  <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-xl">{group.icon}</span>
-                      <h3 className="font-extrabold text-sm sm:text-base text-slate-800">
-                        {group.name}
-                      </h3>
-                    </div>
-                    <span className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-0.5 rounded-full border border-amber-200">
-                      {group.badge}
-                    </span>
+                <button
+                  key={tab.id}
+                  onClick={() => handleSubjectChange(tab.id)}
+                  className={`flex items-center justify-between p-3 rounded-2xl text-xs sm:text-sm font-bold transition-all shadow-2xs active:scale-95 text-left border ${
+                    isCurrent
+                      ? 'bg-amber-600 text-white border-amber-600 shadow-md ring-2 ring-amber-300'
+                      : 'bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-900 border-slate-200'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2 truncate">
+                    <span className="text-lg shrink-0">{tab.icon}</span>
+                    <span className="truncate">{tab.shortName}</span>
                   </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                    {groupDecks.map((deck) => {
-                      const isSelected = deck.id === selectedDeckId;
-                      return (
-                        <button
-                          key={deck.id}
-                          onClick={() => handleDeckChange(deck.id)}
-                          className={`text-left p-4 rounded-2xl border transition-all flex flex-col justify-between ${
-                            isSelected
-                              ? 'bg-gradient-to-br from-amber-50 to-orange-50/50 border-amber-400 shadow-sm ring-2 ring-amber-400/30'
-                              : 'bg-white border-slate-200/80 hover:border-amber-300 text-slate-700 shadow-2xs hover:shadow-xs'
-                          }`}
-                        >
-                          <div>
-                            <div className="flex items-center justify-between mb-1.5">
-                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">
-                                {deck.subjectName}
-                              </span>
-                              <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                                <Clock className="w-3 h-3" /> {deck.estimatedMinutes} นาที
-                              </span>
-                            </div>
-                            <h3 className="text-sm font-bold text-slate-800 line-clamp-1 mb-1">
-                              {deck.title}
-                            </h3>
-                            <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                              {deck.description}
-                            </p>
-                          </div>
-
-                          <div className="pt-3 mt-2 border-t border-amber-100/60 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                            <span>{deck.slidesCount} สไลด์</span>
-                            <span className={`text-xs ${isSelected ? 'text-amber-600 font-bold' : 'text-slate-400'}`}>
-                              {isSelected ? 'กำลังสอน ▶' : 'เลือกบทนี้'}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ml-1 ${
+                    isCurrent ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'
+                  }`}>
+                    {toThaiNum(count)} ชุด
+                  </span>
+                </button>
               );
             })}
+          </div>
+        </div>
+
+        {/* Current Active Subject Panel & Chapter Grid (แสดงเฉพาะชุดสไลด์ในหมวดวิชานี้) */}
+        <div className="space-y-3 bg-slate-50/70 p-4 sm:p-5 rounded-3xl border border-slate-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
+            <div className="flex items-center space-x-2.5">
+              <span className="text-2xl shrink-0">{activeSubject.icon}</span>
+              <div>
+                <h3 className="font-extrabold text-sm sm:text-base text-slate-800">
+                  {activeSubject.name}
+                </h3>
+                <p className="text-xs text-slate-500 line-clamp-1">
+                  {activeSubject.tagline}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-amber-200">
+                {`${toThaiNum(activeSubjectDecks.length)} ชุดสไลด์ · ${toThaiNum(activeSubjectDecks.reduce((sum, d) => sum + d.slides.length, 0))} สไลด์`}
+              </span>
+              <button
+                onClick={() => setShowIntroModal(true)}
+                className="flex items-center space-x-1 px-3 py-1 rounded-full bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 font-bold text-xs shadow-2xs transition-all"
+                title="อ่านบทนำและโครงสร้างหลักสูตรของวิชานี้"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-amber-600" />
+                <span>บทนำวิชานี้</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Cards for ONLY the active subject */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pt-1">
+            {activeSubjectDecks.map((deck, idx) => {
+              const isSelected = deck.id === selectedDeckId;
+              const completedCount = deck.slides.filter((s) => completedSlides[`${deck.id}-${s.id}`]).length;
+              const isAllDone = completedCount === deck.slides.length;
+
+              return (
+                <button
+                  key={deck.id}
+                  onClick={() => handleDeckChange(deck.id)}
+                  className={`text-left p-4 rounded-2xl border transition-all flex flex-col justify-between ${
+                    isSelected
+                      ? 'bg-gradient-to-br from-amber-50 to-orange-50/70 border-amber-500 shadow-sm ring-2 ring-amber-400/30'
+                      : 'bg-white border-slate-200/90 hover:border-amber-300 text-slate-700 shadow-2xs hover:shadow-xs'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                        isSelected ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'
+                      }`}>
+                        ชุดที่ {toThaiNum(idx + 1)}
+                      </span>
+                      <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {deck.estimatedMinutes} นาที
+                      </span>
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-800 line-clamp-1 mb-1">
+                      {deck.title}
+                    </h4>
+                    <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
+                      {deck.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                    <span className="flex items-center gap-1">
+                      {toThaiNum(deck.slidesCount)} สไลด์
+                      {completedCount > 0 && (
+                        <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                          isAllDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          ({toThaiNum(completedCount)}/{toThaiNum(deck.slidesCount)})
+                        </span>
+                      )}
+                    </span>
+                    <span className={`text-xs font-bold ${isSelected ? 'text-amber-600' : 'text-slate-400'}`}>
+                      {isSelected ? 'กำลังเรียน ▶' : 'เลือกบทนี้'}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -598,7 +712,7 @@ export const TeachingSlideDeck: React.FC = () => {
                 {currentSlide.diagramItems.map((item, idx) => (
                   <div
                     key={idx}
-                    className={`p-3.5 rounded-2xl border border-black/5 shadow-2xs ${item.color}`}
+                    className={`p-3.5 rounded-2xl border shadow-2xs ${getDiagramCardStyle(item.color)}`}
                   >
                     <div className="font-bold text-sm mb-1">{item.label}</div>
                     <div className="text-xs opacity-90 leading-relaxed">{item.desc}</div>
@@ -623,6 +737,61 @@ export const TeachingSlideDeck: React.FC = () => {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* Slide Image Artwork Showcase + Custom Illustrated Diagram */}
+            {currentSlide.imageUrl && (
+              <div className="bg-gradient-to-br from-amber-50/80 via-white to-orange-50/50 border border-amber-200/90 rounded-2xl p-3 sm:p-4 shadow-2xs space-y-2.5">
+                <div className="flex items-center justify-between flex-wrap gap-2 text-[11px] font-bold text-amber-900">
+                  <span className="flex items-center space-x-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                    <span>ภาพประกอบตรงตามเนื้อหาบทเรียน (พร้อมแหล่งที่มา)</span>
+                  </span>
+                  <div className="flex items-center space-x-1.5">
+                    {currentSlide.imageSourceUrl && (
+                      <a
+                        href={currentSlide.imageSourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 transition-all text-[11px]"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        <span>
+                          {currentSlide.imageSourceUrl.includes('thunder.purivaro.com')
+                            ? 'ที่มา: บาลีธันเดอร์ (อ้างอิงบทเรียน)'
+                            : 'ที่มา: Wikimedia Commons'}
+                        </span>
+                      </a>
+                    )}
+                    <button
+                      onClick={() => setZoomedImage({ url: currentSlide.imageUrl!, caption: currentSlide.imageCaption || currentSlide.title, sourceUrl: currentSlide.imageSourceUrl })}
+                      className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-amber-800 transition-all text-[11px]"
+                    >
+                      <Maximize2 className="w-3 h-3" />
+                      <span>คลิกดูภาพขยาย</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  onClick={() => setZoomedImage({ url: currentSlide.imageUrl!, caption: currentSlide.imageCaption || currentSlide.title, sourceUrl: currentSlide.imageSourceUrl })}
+                  className="cursor-pointer group relative overflow-hidden rounded-xl border border-amber-200/80 bg-slate-900/5 flex items-center justify-center max-h-[360px]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={currentSlide.imageUrl}
+                    alt={currentSlide.imageCaption || currentSlide.title}
+                    className="w-full max-h-[360px] object-contain group-hover:scale-[1.02] transition-transform duration-300"
+                    loading="lazy"
+                  />
+                </div>
+
+                {currentSlide.imageCaption && (
+                  <p className="text-xs text-slate-600 text-center font-medium leading-relaxed px-2">
+                    {currentSlide.imageCaption}
+                  </p>
+                )}
               </div>
             )}
 
@@ -965,6 +1134,28 @@ export const TeachingSlideDeck: React.FC = () => {
                   </button>
                 </div>
 
+                {/* Image Thumbnail Preview in Mindmap */}
+                {slide.imageUrl && (
+                  <div className="pl-10">
+                    <div
+                      onClick={() => setZoomedImage({ url: slide.imageUrl!, caption: slide.imageCaption || slide.title, sourceUrl: slide.imageSourceUrl })}
+                      className="inline-flex items-center gap-3 p-2 rounded-xl bg-white border border-amber-200/80 shadow-2xs cursor-pointer hover:border-amber-400 transition-all max-w-xl"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={slide.imageUrl}
+                        alt={slide.imageCaption || slide.title}
+                        className="w-24 h-16 object-cover rounded-lg border border-amber-100 shrink-0"
+                        loading="lazy"
+                      />
+                      <div className="text-[11px] text-slate-600 leading-snug line-clamp-2">
+                        <span className="font-bold text-amber-800 block mb-0.5">ภาพประกอบบทเรียน (คลิกขยาย)</span>
+                        {slide.imageCaption || slide.title}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Sub branches */}
                 <div className="pl-10 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-600">
                   {slide.bulletPoints.map((b, bIdx) => (
@@ -1013,6 +1204,56 @@ export const TeachingSlideDeck: React.FC = () => {
                 setShowIntroModal(false);
               }}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Image Lightbox Zoom Modal */}
+      {zoomedImage && (
+        <div
+          onClick={() => setZoomedImage(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn cursor-zoom-out"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-4xl w-full p-3 sm:p-5 shadow-2xl space-y-3 cursor-default"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-1">
+                {zoomedImage.caption || 'ภาพประกอบบทเรียน'}
+              </span>
+              <button
+                onClick={() => setZoomedImage(null)}
+                className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs shrink-0 ml-2"
+              >
+                ปิด ✕
+              </button>
+            </div>
+            <div className="rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center max-h-[70vh]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={zoomedImage.url}
+                alt={zoomedImage.caption || 'ภาพประกอบ'}
+                className="max-w-full max-h-[70vh] object-contain"
+              />
+            </div>
+            {zoomedImage.sourceUrl && (
+              <div className="flex justify-end">
+                <a
+                  href={zoomedImage.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>
+                    {zoomedImage.sourceUrl.includes('thunder.purivaro.com')
+                      ? 'เปิดดูบทเรียนและภาพประกอบต้นฉบับบน บาลีธันเดอร์ (thunder.purivaro.com)'
+                      : 'เปิดดูต้นฉบับและข้อมูลผู้สร้างบน Wikimedia Commons'}
+                  </span>
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}

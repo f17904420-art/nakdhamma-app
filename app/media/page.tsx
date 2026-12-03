@@ -22,12 +22,20 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { TeachingSlideDeck } from '@/components/TeachingSlideDeck';
-import { DhammaFlashcards } from '@/components/DhammaFlashcards';
-import { DhammaInfographicsGallery } from '@/components/DhammaInfographicsGallery';
+import { DhammaFlashcards, DHAMMA_FLASHCARDS_DATA } from '@/components/DhammaFlashcards';
+import { DhammaInfographicsGallery, INFOGRAPHICS_LIST } from '@/components/DhammaInfographicsGallery';
 import { SubjectIntroductionCard } from '@/components/SubjectIntroductionCard';
+import { NAKDHAMMA_TRI_DECKS } from '@/lib/teachingSlidesData';
+
+const toThaiNum = (n: number): string =>
+  n.toString().replace(/\d/g, (d) => '๐๑๒๓๔๕๖๗๘๙'[Number(d)]);
 
 export default function MediaPage() {
   const [activeTab, setActiveTab] = useState<'slides' | 'introductions' | 'flashcards' | 'infographics' | 'cheatsheets' | 'downloads'>('slides');
+  const totalDecks = NAKDHAMMA_TRI_DECKS.length;
+  const totalSlides = NAKDHAMMA_TRI_DECKS.reduce((sum, deck) => sum + deck.slides.length, 0);
+  const totalFlashcards = DHAMMA_FLASHCARDS_DATA.length;
+  const totalInfographics = INFOGRAPHICS_LIST.length;
 
   return (
     <div className="space-y-6 sm:space-y-10 pb-16">
@@ -64,7 +72,7 @@ export default function MediaPage() {
               }`}
             >
               <Presentation className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
-              <span>สไลด์ช่วยสอน (๑๖ หมวด ๑๑๙ สไลด์)</span>
+              <span>สไลด์ช่วยสอน ({toThaiNum(totalDecks)} ชุด {toThaiNum(totalSlides)} สไลด์)</span>
             </button>
 
             <button
@@ -88,7 +96,7 @@ export default function MediaPage() {
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-300 shrink-0" />
-              <span>บัตรคำจำแม่น (๘๐ ใบ)</span>
+              <span>บัตรคำจำแม่น ({toThaiNum(totalFlashcards)} ใบ)</span>
             </button>
 
             <button
@@ -100,7 +108,7 @@ export default function MediaPage() {
               }`}
             >
               <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
-              <span>คลังผังมโนทัศน์ (๓๑ ผัง)</span>
+              <span>คลังผังมโนทัศน์ ({toThaiNum(totalInfographics)} ผัง)</span>
             </button>
 
             <button
@@ -310,7 +318,7 @@ export default function MediaPage() {
                 </div>
                 <h3 className="text-lg font-bold text-slate-800">วิชาที่ ๕: ศาสนพิธีและมารยาทชาวพุทธ</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  ระเบียบแบบแผนพิธีกรรมทางพระพุทธศาสนา ๔ หมวด และมารยาทชาวพุทธที่ถูกต้องตามแบบแผนของคณะสงฆ์ไทย
+                  ระเบียบแบบแผนพิธีกรรมทางพระพุทธศาสนา ๖ บทเรียน (๔ หมวดศาสนพิธี) และมารยาทชาวพุทธที่ถูกต้องตามแบบแผนของคณะสงฆ์ไทย
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs text-slate-700 pt-2 border-t border-amber-200/60 font-medium">
                   <div className="p-3 bg-white rounded-xl border border-amber-200/80 space-y-1">
@@ -508,7 +516,7 @@ export default function MediaPage() {
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-amber-900 font-medium">
               <div className="flex items-center space-x-2">
                 <Presentation className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>ต้องการฉายสไลด์สอนในชั้นเรียน? สามารถเปิดดูระบบสไลด์ ๑๖ หมวด ๑๑๙ สไลด์ได้ทันที</span>
+                <span>ต้องการฉายสไลด์สอนในชั้นเรียน? สามารถเปิดดูระบบสไลด์ {toThaiNum(totalDecks)} ชุด {toThaiNum(totalSlides)} สไลด์ได้ทันที</span>
               </div>
               <button
                 onClick={() => setActiveTab('slides')}

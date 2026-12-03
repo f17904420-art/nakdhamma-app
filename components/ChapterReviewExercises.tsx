@@ -26,6 +26,9 @@ import { CHAPTER_REVIEW_LIST, ChapterReviewInfo, getQuestionsForChapter } from '
 import { QuizQuestion } from '@/lib/quizData';
 import { getStoredProfile, setStoredProfile } from '@/lib/supabase';
 
+const toThaiNum = (n: number): string =>
+  n.toString().replace(/\d/g, (d) => '๐๑๒๓๔๕๖๗๘๙'[Number(d)]);
+
 function shuffleArray<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -171,7 +174,7 @@ export const ChapterReviewExercises: React.FC = () => {
         <div className="bg-gradient-to-r from-amber-600 via-orange-500 to-amber-700 text-white p-6 sm:p-8 rounded-3xl shadow-xl shadow-amber-500/10 space-y-3">
           <div className="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-bold">
             <Layers className="w-3.5 h-3.5 text-yellow-300" />
-            <span>แบบฝึกหัดทบทวนประจำบท · หลักสูตรมาตรฐาน ๑๖ บทเรียน</span>
+            <span>แบบฝึกหัดทบทวนประจำบท · หลักสูตรมาตรฐาน {toThaiNum(CHAPTER_REVIEW_LIST.length)} บทเรียน</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             แบบฝึกหัดทบทวนเนื้อหารายบทเรียน
@@ -190,12 +193,12 @@ export const ChapterReviewExercises: React.FC = () => {
 
           <div className="flex items-center gap-1.5 flex-wrap">
             {[
-              { id: 'all', label: 'ทั้งหมด (๑๖ บท)' },
-              { id: 'ธรรม', label: 'วิชาธรรม (๕ บท)' },
-              { id: 'พุทธประวัติ', label: 'วิชาพุทธประวัติ (๔ บท)' },
-              { id: 'ศาสนพิธี', label: 'วิชาศาสนพิธี (๒ บท)' },
-              { id: 'วินัย', label: 'วิชาวินัยบัญญัติ (๔ บท)' },
-              { id: 'กระทู้ธรรม', label: 'วิชากระทู้ธรรม (๑ บท)' },
+              { id: 'all', label: `ทั้งหมด (${toThaiNum(CHAPTER_REVIEW_LIST.length)} บท)` },
+              { id: 'ธรรม', label: `วิชาธรรม (${toThaiNum(CHAPTER_REVIEW_LIST.filter((c) => c.subject === 'ธรรม').length)} บท)` },
+              { id: 'พุทธประวัติ', label: `วิชาพุทธประวัติ (${toThaiNum(CHAPTER_REVIEW_LIST.filter((c) => c.subject === 'พุทธประวัติ' && !c.subjectTitle.includes('ศาสนพิธี')).length)} บท)` },
+              { id: 'ศาสนพิธี', label: `วิชาศาสนพิธี (${toThaiNum(CHAPTER_REVIEW_LIST.filter((c) => c.subjectTitle.includes('ศาสนพิธี')).length)} บท)` },
+              { id: 'วินัย', label: `วิชาวินัยบัญญัติ (${toThaiNum(CHAPTER_REVIEW_LIST.filter((c) => c.subject === 'วินัย').length)} บท)` },
+              { id: 'กระทู้ธรรม', label: `วิชากระทู้ธรรม (${toThaiNum(CHAPTER_REVIEW_LIST.filter((c) => c.subject === 'กระทู้ธรรม').length)} บท)` },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -212,7 +215,7 @@ export const ChapterReviewExercises: React.FC = () => {
           </div>
         </div>
 
-        {/* 16 Chapters Cards */}
+        {/* Chapters Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredChapters.map((chap) => {
             const count = getQuestionsForChapter(chap.id).length;

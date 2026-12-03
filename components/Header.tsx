@@ -30,6 +30,7 @@ export const Header: React.FC = () => {
   const navLinks = [
     { href: '/', label: 'หน้าหลัก', mobileLabel: 'หน้าหลัก', icon: BookOpen, color: 'text-amber-500' },
     { href: '/quiz', label: 'เกมข้อสอบนักธรรม', mobileLabel: 'ข้อสอบ', icon: Award, color: 'text-emerald-500' },
+    { href: '/quiz?tab=past20', label: 'ข้อสอบ ๒๐ ปี ตรี', mobileLabel: '๒๐ ปี ตรี', icon: Scroll, color: 'text-teal-600' },
     { href: '/youtube-tutoring', label: 'ติวเก็ง YouTube', mobileLabel: 'คลิปติว', icon: Video, color: 'text-sky-500' },
     { href: '/media', label: 'สื่อการสอน', mobileLabel: 'สื่อการสอน', icon: Presentation, color: 'text-indigo-500' },
     { href: '/sermon-guide', label: 'โครงสร้างการเทศน์', mobileLabel: 'คู่มือเทศน์', icon: Scroll, color: 'text-rose-500' },

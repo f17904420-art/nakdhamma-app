@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { AltarTableGuide } from '@/components/AltarTableGuide';
 import { 
   Compass, 
   Sparkles, 
@@ -93,7 +94,62 @@ export type IllustrationId =
   | 'four-buddha-places'
   | 'buddha-parinibbana'
   | 'buddha-cremation-stupa'
-  | 'vinaya-rules';
+  | 'vinaya-rules'
+  // Additional topic-specific diagrams
+  | 'khanti-soracca'
+  | 'padhana-four'
+  | 'adhitthana-four'
+  | 'vuddhi-four'
+  | 'cakka-four'
+  | 'agati-four'
+  | 'anantariya-five'
+  | 'vesarajja-five'
+  | 'dhammassavana-five'
+  | 'pala-five'
+  | 'garava-six'
+  | 'saraniya-six'
+  | 'kammakilesa-four'
+  | 'gharavasa-four'
+  | 'micchavanijja-five'
+  | 'upasaka-dhamma-five'
+  | 'tipitaka-councils'
+  | 'vinaya-what-is'
+  | 'apatti-what-is'
+  | 'apatti-seven-detailed'
+  | 'apatti-samutthana-six'
+  | 'dhammasuksa-intro'
+  | 'trilaksana-three'
+  | 'abhinha-five'
+  | 'anupubbi-five'
+  | 'samparayika-four'
+  | 'patihariya-three'
+  | 'tipitaka-three'
+  // Common aliases
+  | 'four-idhipada'
+  | 'brahmavihara-4'
+  | 'five-aggregates'
+  | 'seven-ariyadhamma'
+  | 'six-directions'
+  | 'five-precepts'
+  | 'patimokkha-227'
+  | 'seven-apatti'
+  | 'buddha-enlightenment'
+  | 'dhammacakkappavattana'
+  | 'kratu-structure';
+
+const ID_ALIASES: Record<string, IllustrationId> = {
+  'four-idhipada': 'iddhipada-four',
+  'brahmavihara-4': 'brahmavihara-four',
+  'five-aggregates': 'khandha-five',
+  'seven-ariyadhamma': 'sappurisa-seven',
+  'six-directions': 'direction-six',
+  'five-precepts': 'sila-dhamma-five',
+  'patimokkha-227': 'vinaya-patimokkha-all',
+  'seven-apatti': 'vinaya-seven-apatti',
+  'buddha-enlightenment': 'enlightenment-bodhi',
+  'dhammacakkappavattana': 'dhammacakka-first-sermon',
+  'kratu-structure': 'kratu-four-steps',
+};
 
 export interface IllustrationProps {
   id?: IllustrationId | string;
@@ -105,8 +161,452 @@ export interface IllustrationProps {
   bulletPoints?: string[];
 }
 
+interface StructuredDiagramConfig {
+  headerTitle: string;
+  badgeText: string;
+  theme: 'amber' | 'emerald' | 'sky' | 'rose' | 'indigo';
+  footerNote?: string;
+  items: { title: string; subtitle: string; desc: string; tone: 'amber' | 'emerald' | 'sky' | 'rose' | 'indigo' | 'purple' }[];
+}
+
+const TONE_CARD_STYLES: Record<string, string> = {
+  amber: 'bg-amber-50/90 border-amber-200 text-amber-950',
+  emerald: 'bg-emerald-50/90 border-emerald-200 text-emerald-950',
+  sky: 'bg-sky-50/90 border-sky-200 text-sky-950',
+  rose: 'bg-rose-50/90 border-rose-200 text-rose-950',
+  indigo: 'bg-indigo-50/90 border-indigo-200 text-indigo-950',
+  purple: 'bg-purple-50/90 border-purple-200 text-purple-950',
+};
+
+const TONE_BADGE_STYLES: Record<string, string> = {
+  amber: 'bg-amber-500 text-white',
+  emerald: 'bg-emerald-600 text-white',
+  sky: 'bg-sky-600 text-white',
+  rose: 'bg-rose-600 text-white',
+  indigo: 'bg-indigo-600 text-white',
+  purple: 'bg-purple-600 text-white',
+};
+
+const STRUCTURED_DIAGRAMS: Record<string, StructuredDiagramConfig> = {
+  'khanti-soracca': {
+    headerTitle: 'ธรรมอันทำให้งาม ๒ ประการ (เครื่องประดับใจยอดเยี่ยม)',
+    badgeText: 'หมวด ๒ (ทุกะ)',
+    theme: 'amber',
+    footerNote: 'ขันติ = อดทนภายในใจไม่หวั่นไหว • โสรัจจะ = สงบเสงี่ยมงดงามภายนอก • คู่กันทำให้งามดุจอาภรณ์ของนักปราชญ์',
+    items: [
+      { title: '๑. ขันติ (ความอดทน)', subtitle: 'อดทน ๔ สถาน', desc: 'ทนลำบากตรากตรำ, ทนทุกขเวทนา, ทนเจ็บใจจากคำล่วงเกิน, ทนต่ออำนาจกิเลสยั่วยุ', tone: 'amber' },
+      { title: '๒. โสรัจจะ (ความเสงี่ยม)', subtitle: 'งามสง่า กาย-วาจา-ใจ', desc: 'สำรวมกิริยามารยาท รักษาระดับอารมณ์ให้สุภาพแช่มชื่น ไม่แสดงอาการฉุนเฉียวหรือหยาบคาย', tone: 'emerald' },
+    ],
+  },
+  'padhana-four': {
+    headerTitle: 'ปธาน ๔ (ความเพียรชอบ ๔ สถาน)',
+    badgeText: 'หมวด ๔ (จตุกกะ)',
+    theme: 'emerald',
+    footerNote: 'จำง่าย: ระวัง (สังวร) → ละ (ปหาน) → สร้าง (ภาวนา) → รักษา (อนุรักขนา)',
+    items: [
+      { title: '๑. สังวรปธาน', subtitle: 'เพียรระวัง', desc: 'ระวังยับยั้งไม่ให้บาปอกุศลที่ยังไม่เกิด เกิดขึ้นครอบงำจิตใจได้', tone: 'sky' },
+      { title: '๒. ปหานปธาน', subtitle: 'เพียรละ', desc: 'เพียรละหรือกำจัดบาปอกุศลที่เกิดขึ้นแล้วในใจให้หมดสิ้นไป', tone: 'rose' },
+      { title: '๓. ภาวนาปธาน', subtitle: 'เพียรเจริญ', desc: 'เพียรสร้างกุศลคุณความดีและสติปัญญาที่ยังไม่เกิด ให้เกิดขึ้นในตน', tone: 'emerald' },
+      { title: '๔. อนุรักขนาปธาน', subtitle: 'เพียรรักษา', desc: 'เพียรถนอมรักษากุศลธรรมที่เกิดขึ้นแล้วให้ตั้งมั่นและงอกงามยิ่งขึ้น', tone: 'amber' },
+    ],
+  },
+  'adhitthana-four': {
+    headerTitle: 'อธิษฐานธรรม ๔ (หลักธรรมที่พึงตั้งไว้ในใจ)',
+    badgeText: 'หมวด ๔ (จตุกกะ)',
+    theme: 'indigo',
+    footerNote: 'ยึด ๔ หลักนี้เป็นแกนกลางใจ ชีวิตและการทำงานย่อมมั่นคงไม่หวั่นไหว',
+    items: [
+      { title: '๑. ปัญญา', subtitle: 'ความรอบรู้', desc: 'ใช้สติปัญญาพิจารณาเหตุผลและสิ่งที่เป็นประโยชน์-มิใช่ประโยชน์ก่อนตัดสินใจ', tone: 'indigo' },
+      { title: '๒. สัจจะ', subtitle: 'ความจริงใจ', desc: 'ประพฤติซื่อตรงต่อความจริงและคำมั่นสัญญา ไม่เหลาะแหละโลเล', tone: 'sky' },
+      { title: '๓. จาคะ', subtitle: 'ความเสียสละ', desc: 'สละละกิเลสและความเห็นแก่ตัว เอื้อเฟื้อเกื้อกูลต่อประโยชน์ส่วนรวม', tone: 'amber' },
+      { title: '๔. อุปสมะ', subtitle: 'ความสงบระงับ', desc: 'ทำใจให้สงบเยือกเย็น ระงับความโกรธและความขัดข้องหมองใจได้', tone: 'emerald' },
+    ],
+  },
+  'vuddhi-four': {
+    headerTitle: 'วุฑฒิ ๔ (ธรรมเป็นเครื่องเจริญแห่งปัญญา)',
+    badgeText: 'หมวด ๔ (จตุกกะ)',
+    theme: 'emerald',
+    footerNote: 'กระบวนการพัฒนาปัญญา ๔ ขั้นต่อเนื่อง: เลือกคบดี → ฟังธรรมดี → คิดแยบคาย → ลงมือปฏิบัติ',
+    items: [
+      { title: '๑. สัปปุริสสังเสวะ', subtitle: 'เสพคบสัตบุรุษ', desc: 'เข้าหาคบค้าสมาคมกับผู้รู้ ผู้ทรงศีล และกัลยาณมิตรเป็นแบบอย่าง', tone: 'amber' },
+      { title: '๒. สัทธัมมัสสวนะ', subtitle: 'ฟังพระสัทธรรม', desc: 'ตั้งใจสดับรับฟังและศึกษาหาความรู้อันเป็นธรรมะและวิชาการที่ถูกต้อง', tone: 'sky' },
+      { title: '๓. โยนิโสมนสิการ', subtitle: 'พิจารณาโดยแยบคาย', desc: 'คิดวิเคราะห์สืบสาวเหตุปัจจัยอย่างเป็นระบบ ไม่เชื่อตามกระแสอย่างงมงาย', tone: 'indigo' },
+      { title: '๔. ธัมมานุธัมมปฏิปัตติ', subtitle: 'ปฏิบัติสมควรแก่ธรรม', desc: 'นำธรรมะที่ได้รู้และไตร่ตรองแล้วมาลงมือประพฤติปฏิบัติจริงจนเกิดผล', tone: 'emerald' },
+    ],
+  },
+  'cakka-four': {
+    headerTitle: 'จักร ๔ (ธรรมดุจล้อทั้ง ๔ พาชีวิตสู่ความเจริญรุ่งเรือง)',
+    badgeText: 'หมวด ๔ (จตุกกะ)',
+    theme: 'sky',
+    footerNote: 'ขาดล้อใดล้อหนึ่งรถย่อมแล่นไม่ตรงทาง • ครบ ๔ ล้อเรียกว่า จักร ๔ แห่งความสำเร็จ',
+    items: [
+      { title: '๑. ปฏิรูปเทสวาสะ', subtitle: 'อยู่ในถิ่นเหมาะสม', desc: 'เลือกอยู่ในสภาพแวดล้อม ชุมชน หรือสถานศึกษาที่เอื้อต่อความดีและการพัฒนา', tone: 'sky' },
+      { title: '๒. สัปปุริสูปัสสยะ', subtitle: 'คบคนดีเป็นที่พึ่ง', desc: 'มีครูบาอาจารย์ กัลยาณมิตร และผู้ใหญ่ที่ดีคอยแนะนำชี้แนะทางที่ถูก', tone: 'emerald' },
+      { title: '๓. อัตตสัมมาปณิธิ', subtitle: 'ตั้งตนไว้ชอบ', desc: 'วางเป้าหมายชีวิตและประพฤติตนตั้งอยู่ในศีลธรรมและความเพียรที่ถูกต้อง', tone: 'amber' },
+      { title: '๔. ปุพเพกตปุญญตา', subtitle: 'มีทุนบุญทำความดีไว้ก่อน', desc: 'สั่งสมคุณงามความดี ทักษะ และวินัยไว้เป็นฐานรองรับความสำเร็จในปัจจุบัน', tone: 'purple' },
+    ],
+  },
+  'agati-four': {
+    headerTitle: 'อคติ ๔ (ทางแห่งความลำเอียง ๔ ประการ — สิ่งที่พึงเว้น)',
+    badgeText: 'หมวด ๔ (จตุกกะ)',
+    theme: 'rose',
+    footerNote: 'ผู้ตัดสินความหรือผู้บริหารงานต้องเว้นอคติทั้ง ๔ จึงจะรักษาความยุติธรรมไว้ได้',
+    items: [
+      { title: '๑. ฉันทาคติ', subtitle: 'ลำเอียงเพราะรัก/ชอบพอ', desc: 'เข้าข้างพวกพ้องหรือคนที่ตนรัก แม้ทำผิดก็มองข้ามหรือช่วยปกปิด', tone: 'rose' },
+      { title: '๒. โทสาคติ', subtitle: 'ลำเอียงเพราะโกรธ/เกลียดชัง', desc: 'กลั่นแกล้งหรือตัดสินเกินกว่าเหตุเพราะความไม่ชอบใจและอคติส่วนตัว', tone: 'amber' },
+      { title: '๓. โมหาคติ', subtitle: 'ลำเอียงเพราะเขลา/ไม่รู้จริง', desc: 'ตัดสินผิดพลาดเพราะไม่สืบสวนข้อเท็จจริง ขาดสติปัญญาและข้อมูลรอบด้าน', tone: 'purple' },
+      { title: '๔. ภยาคติ', subtitle: 'ลำเอียงเพราะกลัว', desc: 'เกรงกลัวอิทธิพล อำนาจ หรือกลัวเสียผลประโยชน์ จนไม่กล้ายืนหยัดในความถูก', tone: 'indigo' },
+    ],
+  },
+  'anantariya-five': {
+    headerTitle: 'อนันตริยกรรม ๕ (ครุกรรมฝ่ายบาปหนักที่สุด — ห้ามสวรรค์และมรรคผล)',
+    badgeText: 'หมวด ๕ (ปัญจกะ)',
+    theme: 'rose',
+    footerNote: 'ทำแล้วให้ผลทันทีในชาติถัดไป ไม่มีกรรมอื่นขวางกั้น • ต้องจำแม่นทั้ง ๕ ข้อในสนามหลวง',
+    items: [
+      { title: '๑. มาตุฆาต', subtitle: 'ปลงชีวิตมารดา', desc: 'ฆ่าแม่บังเกิดเกล้าผู้ให้กำเนิด', tone: 'rose' },
+      { title: '๒. ปิตุฆาต', subtitle: 'ปลงชีวิตบิดา', desc: 'ฆ่าพ่อบังเกิดเกล้าผู้ให้กำเนิด', tone: 'rose' },
+      { title: '๓. อรหันตฆาต', subtitle: 'ฆ่าพระอรหันต์', desc: 'ทำลายชีวิตพระขีณาสพผู้สิ้นกิเลสแล้ว', tone: 'amber' },
+      { title: '๔. โลหิตุปบาท', subtitle: 'ทำร้ายพระพุทธเจ้า', desc: 'มีจิตประทุษร้ายทำร้ายพระพุทธองค์จนห้อพระโลหิต', tone: 'purple' },
+      { title: '๕. สังฆเภท', subtitle: 'ทำสงฆ์ให้แตกกัน', desc: 'ยุยงคณะสงฆ์ให้แตกแยกเป็น ๒ ฝ่ายไม่สามัคคีกัน', tone: 'indigo' },
+    ],
+  },
+  'vesarajja-five': {
+    headerTitle: 'เวสารัชชกรณธรรม ๕ (ธรรมทำความแกล้วกล้าในที่ประชุมชน)',
+    badgeText: 'หมวด ๕ (ปัญจกะ)',
+    theme: 'indigo',
+    footerNote: 'ผู้มีคุณธรรมครบ ๕ ข้อนี้ ย่อมแกล้วกล้าอาจหาญ เข้าสู่สมาคมใดย่อมไม่ประหม่าเก้อเขิน',
+    items: [
+      { title: '๑. สัทธา', subtitle: 'ความเชื่อมั่น', desc: 'มีศรัทธาตั้งมั่นในคุณพระรัตนตรัยและเหตุผลแห่งความดี', tone: 'amber' },
+      { title: '๒. สีละ', subtitle: 'ความประพฤติดี', desc: 'มีศีลบริสุทธิ์ ไม่มีชนักติดหลังให้ใครติเตียนได้', tone: 'emerald' },
+      { title: '๓. พาหุสัจจะ', subtitle: 'ความเป็นผู้สดับตรับฟังมาก', desc: 'รอบรู้แม่นยำในหลักธรรมและวิชาการที่เกี่ยวข้อง', tone: 'sky' },
+      { title: '๔. วิริยารัมภะ', subtitle: 'ปรารภความเพียร', desc: 'มีความขยันหมั่นเพียร ไม่เกียจคร้านท้อถอย', tone: 'indigo' },
+      { title: '๕. ปัญญา', subtitle: 'ความรู้แจ้งเห็นจริง', desc: 'มีไหวพริบปฏิภาณ รู้เหตุผลและแก้ปัญหาเฉพาะหน้าได้ดี', tone: 'purple' },
+    ],
+  },
+  'dhammassavana-five': {
+    headerTitle: 'ธัมมัสสวนานิสงส์ ๕ (อานิสงส์ของการตั้งใจฟังธรรม ๕ ประการ)',
+    badgeText: 'หมวด ๕ (ปัญจกะ)',
+    theme: 'sky',
+    footerNote: 'การฟังธรรมด้วยความเคารพและโยนิโสมนสิการ ก่อเกิดปัญญาและจิตที่ผ่องใสเป็นลำดับ',
+    items: [
+      { title: '๑. อสฺสุตํ สุณาติ', subtitle: 'ฟังสิ่งไม่เคยฟัง', desc: 'ย่อมได้ยินได้ฟังข้อธรรมและสาระความรู้ใหม่ที่ไม่เคยรู้มาก่อน', tone: 'sky' },
+      { title: '๒. สุตํ ปริโยทเปติ', subtitle: 'เข้าใจสิ่งที่เคยฟัง', desc: 'สิ่งที่เคยรู้หรือเคยฟังมาแล้วย่อมแจ่มแจ้งลึกซึ้งขึ้นกว่าเดิม', tone: 'emerald' },
+      { title: '๓. กงฺขํ วิหนติ', subtitle: 'บรรเทาความสงสัย', desc: 'แก้ข้อข้องใจและวิจิกิจฉาในหลักคำสอนและวิธีปฏิบัติได้', tone: 'indigo' },
+      { title: '๔. ทิฏฺฐึ อุชุ กโรติ', subtitle: 'ทำความเห็นให้ตรง', desc: 'ปรับทัศนคติให้ตั้งอยู่ในสัมมาทิฏฐิ ไม่หลงทาง', tone: 'amber' },
+      { title: '๕. จิตฺตํ ปสีทติ', subtitle: 'จิตย่อมผ่องใส', desc: 'ใจสงบแช่มชื่น เกิดปิติปราโมทย์และกุศลฉันทะในการทำความดี', tone: 'purple' },
+    ],
+  },
+  'pala-five': {
+    headerTitle: 'พละ ๕ (ธรรมอันเป็นกำลัง ๕ ประการ — จัดคู่สมดุลในการปฏิบัติ)',
+    badgeText: 'หมวด ๕ (ปัญจกะ)',
+    theme: 'amber',
+    footerNote: 'หลักปรับสมดุลพละ ๕: ศรัทธา ↔ ปัญญา (อย่าเชื่อเกินรู้ อย่ารู้จนขาดศรัทธา) • วิริยะ ↔ สมาธิ • สติ คุมกลางเสมอ!',
+    items: [
+      { title: '๑. สัทธาพละ', subtitle: 'กำลังแห่งความเชื่อมั่น', desc: 'เชื่อมั่นในกรรมและผลกรรม ช่วยต้านทานความไม่เชื่อและท้อแท้ (คู่สมดุล: ปัญญา)', tone: 'amber' },
+      { title: '๒. วิริยพละ', subtitle: 'กำลังแห่งความเพียร', desc: 'ความแกล้วกล้าบากบั่น ต้านทานความเกียจคร้าน (คู่สมดุล: สมาธิ)', tone: 'rose' },
+      { title: '๓. สติพละ', subtitle: 'กำลังแห่งความระลึกได้', desc: 'แกนกลางคอยควบคุมศรัทธา-ปัญญา และวิริยะ-สมาธิ ให้พอดีกันเสมอ', tone: 'emerald' },
+      { title: '๔. สมาธิพละ', subtitle: 'กำลังแห่งจิตตั้งมั่น', desc: 'ความสงบแน่วแน่ ไม่ฟุ้งซ่านซัดส่ายไปตามอารมณ์', tone: 'sky' },
+      { title: '๕. ปัญญาพละ', subtitle: 'กำลังแห่งความรอบรู้', desc: 'ความรู้เข้าใจตามความเป็นจริง ขจัดอวิชชาและความหลงผิด', tone: 'indigo' },
+    ],
+  },
+  'garava-six': {
+    headerTitle: 'คารวะ ๖ (ความเคารพเอื้อเฟื้อ ๖ สถาน)',
+    badgeText: 'หมวด ๖ (ฉักกะ)',
+    theme: 'amber',
+    footerNote: 'ความเคารพทั้ง ๖ ทำให้ชุมชนมั่นคง ศาสนาตั้งมั่น และผู้ปฏิบัติไม่เสื่อมจากความดี',
+    items: [
+      { title: '๑. พุทธคารวะ', subtitle: 'เคารพพระพุทธเจ้า', desc: 'น้อมระลึกในพระปัญญา พระบริสุทธิ์ และพระมหากรุณาธิคุณ', tone: 'amber' },
+      { title: '๒. ธัมมคารวะ', subtitle: 'เคารพพระธรรม', desc: 'เห็นคุณค่าและน้อมนำหลักธรรมคำสอนมาปฏิบัติอย่างจริงจัง', tone: 'sky' },
+      { title: '๓. สังฆคารวะ', subtitle: 'เคารพพระสงฆ์', desc: 'เคารพในหมู่สงฆ์ผู้ปฏิบัติดีและเคารพกฎกติกาหมู่คณะ', tone: 'emerald' },
+      { title: '๔. สิกขาคารวะ', subtitle: 'เคารพในการศึกษา', desc: 'ให้ความสำคัญแก่การฝึกฝนศีล สมาธิ ปัญญา และการเรียนรู้', tone: 'indigo' },
+      { title: '๕. อัปปมาทคารวะ', subtitle: 'เคารพความไม่ประมาท', desc: 'ตระหนักในคุณค่าของสติและเวลา ไม่ใช้ชีวิตอย่างประมาท', tone: 'rose' },
+      { title: '๖. ปฏิสันถารคารวะ', subtitle: 'เคารพในการต้อนรับ', desc: 'ต้อนรับแขกผู้มาเยือนด้วยอัธยาศัยไมตรีทั้งอามิสและธรรม', tone: 'purple' },
+    ],
+  },
+  'saraniya-six': {
+    headerTitle: 'สาราณียธรรม ๖ (ธรรมเป็นเหตุให้ระลึกถึงกัน สร้างความสามัคคีในหมู่คณะ)',
+    badgeText: 'หมวด ๖ (ฉักกะ)',
+    theme: 'emerald',
+    footerNote: 'เมตตาทั้ง ๓ ทาง (กาย วาจา ใจ) + ความเป็นธรรม ๓ ประการ (แบ่งปัน ศีลเสมอกัน เห็นตรงกัน)',
+    items: [
+      { title: '๑. เมตตากายกรรม', subtitle: 'ช่วยเหลือกายด้วยเมตตา', desc: 'แสดงออกด้วยกิริยาอ่อนน้อม ช่วยเหลือเกื้อกูลทั้งต่อหน้าและลับหลัง', tone: 'emerald' },
+      { title: '๒. เมตตาวจีกรรม', subtitle: 'กล่าววาจาด้วยเมตตา', desc: 'พูดจาไพเราะ แนะนำด้วยความปรารถนาดี ไม่กล่าวให้ร้ายกัน', tone: 'sky' },
+      { title: '๓. เมตตามโนกรรม', subtitle: 'คิดดีมีไมตรีต่อกัน', desc: 'ตั้งจิตปรารถนาดี ไม่อาฆาตพยาบาทริษยาแก่หมู่คณะ', tone: 'amber' },
+      { title: '๔. สาธารณโภคี', subtitle: 'แบ่งปันลาภโดยชอบธรรม', desc: 'ได้สิ่งของอันชอบธรรมมาก็เฉลี่ยเจือจานให้เพื่อนร่วมหมู่คณะ', tone: 'purple' },
+      { title: '๕. สีลสามัญญตา', subtitle: 'มีความประพฤติเสมอกัน', desc: 'รักษาวินัย ศีล และกฎระเบียบของส่วนรวมอย่างเสมอหน้ากัน', tone: 'indigo' },
+      { title: '๖. ทิฏฐิสามัญญตา', subtitle: 'มีความเห็นร่วมกันในทางชอบ', desc: 'ยึดถือหลักการและสัมมาทิฏฐิเป็นจุดร่วมในการอยู่ร่วมกัน', tone: 'rose' },
+    ],
+  },
+  'kammakilesa-four': {
+    headerTitle: 'กรรมกิเลส ๔ (การกระทำที่ทำให้ชีวิตเศร้าหมอง ๔ ประการ)',
+    badgeText: 'คิหิปฏิบัติ',
+    theme: 'rose',
+    footerNote: 'เป็น ๔ ข้อแรกของศีล ๕ ที่คฤหัสถ์พึงเว้นอย่างเด็ดขาดเพื่อชีวิตที่สะอาดปลอดภัยจากเวรภัย',
+    items: [
+      { title: '๑. ปาณาติบาต', subtitle: 'การฆ่าสัตว์', desc: 'เบียดเบียนทำลายชีวิตสัตว์อื่นให้ตกล่วงไป ก่อเวรภัยและจิตใจโหดร้าย', tone: 'rose' },
+      { title: '๒. อทินนาทาน', subtitle: 'การลักทรัพย์', desc: 'ถือเอาสิ่งของที่เจ้าของไม่ได้ให้ด้วยอาการขโมยหรือฉ้อโกง', tone: 'amber' },
+      { title: '๓. กาเมสุมิจฉาจาร', subtitle: 'การประพฤติผิดในกาม', desc: 'ล่วงละเมิดคู่ครองหรือบุคคลต้องห้าม ทำลายความไว้วางใจในครอบครัว', tone: 'purple' },
+      { title: '๔. มุสาวาท', subtitle: 'การพูดเท็จ', desc: 'กล่าวคำไม่จริงหลอกลวงผู้อื่น ทำลายความน่าเชื่อถือและคุณธรรมในตน', tone: 'indigo' },
+    ],
+  },
+  'gharavasa-four': {
+    headerTitle: 'ฆราวาสธรรม ๔ (ธรรมสำหรับผู้ครองเรือน — หัวใจครอบครัวเป็นสุข)',
+    badgeText: 'คิหิปฏิบัติ',
+    theme: 'emerald',
+    footerNote: 'ออกสอบคู่กับสังคหวัตถุ ๔ เสมอ: ฆราวาสธรรม = หลักครองตนและครองเรือน • สังคหวัตถุ = หลักผูกน้ำใจสังคม',
+    items: [
+      { title: '๑. สัจจะ', subtitle: 'ความจริงใจ ซื่อสัตย์', desc: 'ซื่อตรงต่อคู่ครอง ครอบครัว หน้าที่การงาน และรักษาคำพูด', tone: 'sky' },
+      { title: '๒. ทมะ', subtitle: 'ความรู้จักข่มใจฝึกตน', desc: 'ปรับตัวแก้ไขนิสัย ควบคุมอารมณ์ไม่ให้วู่วามเมื่อเกิดปัญหาในบ้าน', tone: 'indigo' },
+      { title: '๓. ขันติ', subtitle: 'ความอดทนอดกลั้น', desc: 'อดทนต่อความเหน็ดเหนื่อยจากการทำงานและคำกระทบกระทั่งในครอบครัว', tone: 'amber' },
+      { title: '๔. จาคะ', subtitle: 'ความเสียสละเอื้อเฟื้อ', desc: 'รู้จักแบ่งปัน ให้อภัย สละความเห็นแก่ตัวเพื่อความสุขของส่วนรวม', tone: 'emerald' },
+    ],
+  },
+  'micchavanijja-five': {
+    headerTitle: 'มิจฉาวณิชชา ๕ (อาชีพค้าขายที่ไม่ชอบธรรม ๕ ประการ — อุบาสกพึงเว้น)',
+    badgeText: 'คิหิปฏิบัติ',
+    theme: 'rose',
+    footerNote: 'ตรงกันข้ามกับสัมมาอาชีวะ • อุบาสกผู้ประกอบอาชีพควรหลีกเลี่ยงการค้าทั้ง ๕ ประเภทนี้',
+    items: [
+      { title: '๑. สัตถวณิชชา', subtitle: 'ค้าเครื่องประหาร', desc: 'ขายอาวุธร้ายแรงสำหรับประหัตประหารเบียดเบียนชีวิต', tone: 'rose' },
+      { title: '๒. สัตตวณิชชา', subtitle: 'ค้ามนุษย์', desc: 'ค้าขายแรงงานทาส ค้ามนุษย์ หรือล่อลวงบุคคลเพื่อการแสวงหาผลประโยชน์', tone: 'amber' },
+      { title: '๓. มังสวณิชชา', subtitle: 'ค้าสัตว์เป็นสำหรับฆ่า', desc: 'เพาะเลี้ยงหรือค้าขายสัตว์มีชีวิตเพื่อนำไปฆ่าชำแหละ', tone: 'purple' },
+      { title: '๔. มัชชวณิชชา', subtitle: 'ค้าน้ำเมา', desc: 'จำหน่ายสุราและเครื่องดองของเมายาเสพติดอันเป็นเหตุแห่งความประมาท', tone: 'indigo' },
+      { title: '๕. วิสวณิชชา', subtitle: 'ค้ายาพิษ', desc: 'จำหน่ายสารพิษร้ายแรงที่เป็นอันตรายถึงชีวิตแก่สัตว์และมนุษย์', tone: 'rose' },
+    ],
+  },
+  'upasaka-dhamma-five': {
+    headerTitle: 'สมบัติของอุบาสก ๕ (อุบาสกรัตนะ vs อุบาสกจัณฑาล)',
+    badgeText: 'คิหิปฏิบัติ / อุดมศึกษา',
+    theme: 'amber',
+    footerNote: 'อุบาสกรัตนะ = มีศรัทธา มีศีล เชื่อกรรม ไม่เชื่อมงคลตื่นข่าว บำเพ็ญบุญในพระพุทธศาสนา • อุบาสกจัณฑาล = ตรงกันข้าม',
+    items: [
+      { title: '๑. มีศรัทธาตั้งมั่น', subtitle: 'เชื่อพระปัญญาตรัสรู้', desc: 'เลื่อมใสในพระพุทธเจ้า พระธรรม และพระสงฆ์อย่างมีเหตุผล', tone: 'amber' },
+      { title: '๒. มีศีลบริสุทธิ์', subtitle: 'รักษาศีล ๕ เป็นปกติ', desc: 'ไม่ล่วงละเมิดศีลทางกายและวาจาให้ชีวิตเศร้าหมอง', tone: 'emerald' },
+      { title: '๓. เชื่อกรรม ไม่ตื่นข่าว', subtitle: 'ไม่ถือมงคลตื่นข่าว', desc: 'เชื่อกฎแห่งกรรมและเหตุผล ไม่งมงายในฤกษ์ยามโชคลางที่ไร้เหตุผล', tone: 'sky' },
+      { title: '๔. มั่นในทักขิเณยยบุคคล', subtitle: 'เลือกเนื้อนาบุญถูกทาง', desc: 'ไม่แสวงหาเขตบุญนอกพระธรรมวินัยในทางมิจฉาทิฏฐิ', tone: 'indigo' },
+      { title: '๕. ขวนขวายบำเพ็ญบุญ', subtitle: 'อุปถัมภ์พระศาสนา', desc: 'เอาใจใส่ทำบุญให้ทานและทำนุบำรุงพระพุทธศาสนาเป็นเบื้องต้น', tone: 'purple' },
+    ],
+  },
+  'tipitaka-councils': {
+    headerTitle: 'การสังคายนาพระไตรปิฎก ๓ ครั้ง และโครงสร้าง ๘๔,๐๐๐ พระธรรมขันธ์',
+    badgeText: 'พุทธประวัติ / พระไตรปิฎก',
+    theme: 'indigo',
+    footerNote: 'พระไตรปิฎก ๘๔,๐๐๐ พระธรรมขันธ์ = พระวินัยปิฎก ๒๑,๐๐๐ + พระสุตตันตปิฎก ๒๑,๐๐๐ + พระอภิธรรมปิฎก ๔๒,๐๐๐',
+    items: [
+      { title: 'สังคายนาครั้งที่ ๑ (พ.ศ. ๑)', subtitle: 'ถ้ำสัตตบรรณคูหา กรุงราชคฤห์', desc: 'หลังปรินิพพาน ๓ เดือน • พระมหากัสสปะเป็นประธาน (๕๐๐ รูป) • พระเจ้าอชาตศัตรูอุปถัมภ์', tone: 'amber' },
+      { title: 'สังคายนาครั้งที่ ๒ (พ.ศ. ๑๐๐)', subtitle: 'วาลิการาม เมืองเวสาลี', desc: 'แก้ปัญหาปฐมวัตถุ ๑๐ ประการของภิกษุวัชชีบุตร • พระยสกากัณฑกบุตรชี้แจง • พระเจ้ากาลาโศกอุปถัมภ์', tone: 'sky' },
+      { title: 'สังคายนาครั้งที่ ๓ (พ.ศ. ๒๓๔)', subtitle: 'อโศการาม เมืองปาฏลีบุตร', desc: 'พระโมคคัลลีบุตรติสสเถระเป็นประธาน • พระเจ้าอโศกมหาราชอุปถัมภ์ • ส่งสมณทูต ๙ สาย (สายที่ ๘ มาสุวรรณภูมิ)', tone: 'emerald' },
+    ],
+  },
+  'vinaya-what-is': {
+    headerTitle: 'พระวินัยคืออะไร? พุทธบัญญัติ & อภิสมาจาร ดุจด้ายร้อยดอกไม้หลากสี',
+    badgeText: 'วินัยมุข เล่ม ๑',
+    theme: 'emerald',
+    footerNote: 'อุปมาพระวินัย: ดุจเชือกร้อยดอกไม้หลากสี (ภิกษุต่างวรรณะ) ให้เป็นพวงมาลัยงดงาม • พระวินัยยังอยู่ พระศาสนายังอยู่',
+    items: [
+      { title: '๑. พุทธบัญญัติ', subtitle: 'ข้อห้ามและระเบียบสงฆ์', desc: 'ข้อที่พระพุทธองค์ทรงตั้งไว้เพื่อบริหารหมู่สงฆ์ให้ประพฤติดีงาม (มีมูลบัญญัติเดิม และอนุบัญญัติเพิ่มเติม)', tone: 'emerald' },
+      { title: '๒. อภิสมาจาร', subtitle: 'ขนบธรรมเนียมมารยาท', desc: 'มารยาทอันดีงามที่ทรงบัญญัติเพิ่มเติมเพื่อความสง่างาม น่าเลื่อมใสของสมณศากยบุตร เช่น เสขิยวัตร', tone: 'sky' },
+      { title: '๓. สิกขา ๓ vs สิกขาบท', subtitle: 'ข้อที่พึงศึกษาและปฏิบัติ', desc: 'สิกขา ๓ (ศีล จิต ปัญญา) ส่วน \"สิกขาบท\" คือ พระบัญญัติมาตราหนึ่ง ๆ ที่มีองค์ประกอบและบทปรับอาบัติ', tone: 'amber' },
+      { title: '๔. วิธีตั้งพระบัญญัติ ๔ ขั้น', subtitle: 'กระบวนการยุติธรรมสงฆ์', desc: 'เกิดเหตุขึ้นก่อน → ตรัสเรียกประชุมสงฆ์ → ไต่สวนผู้ก่อเหตุให้รับสารภาพ → ทรงชี้โทษและวางบทปรับอาบัติ', tone: 'indigo' },
+    ],
+  },
+  'apatti-what-is': {
+    headerTitle: 'อาบัติคืออะไร? (แปลว่า "ความต้อง" — ต้องโทษฐานละเมิดพระวินัย)',
+    badgeText: 'วินัยมุข เล่ม ๑',
+    theme: 'rose',
+    footerNote: 'จำง่าย: ครุกาบัติ ๒ กอง (ปาราชิก, สังฆาทิเสส) • ลหุกาบัติ ๕ กอง (ถุลลัจจัย ถึง ทุพภาษิต) • อเตกิจฉา แก้ไม่ได้ / สเตกิจฉา แก้ได้',
+    items: [
+      { title: '๑. โทษ ๓ สถาน', subtitle: 'ระดับความหนักเบา', desc: 'หนัก (ปาราชิก ขาดจากภิกษุ) • กลาง (สังฆาทิเสส ต้องอยู่กรรม) • เบา (ถุลลัจจัยถึงทุพภาษิต แสดงคืนต่อหน้าภิกษุ)', tone: 'rose' },
+      { title: '๒. โทษ ๒ สถาน', subtitle: 'แก้ไขได้หรือไม่ได้', desc: 'อเตกิจฉา (แก้ไม่ได้ ขาดจากภิกษุทันที = ปาราชิก) • สเตกิจฉา (แก้ไขได้ = สังฆาทิเสส ถึง ทุพภาษิต)', tone: 'amber' },
+      { title: '๓. เจตนา ๒ พวก', subtitle: 'สจิตตกะ vs อจิตตกะ', desc: 'สจิตตกะ (ต้องอาบัติโดยมีเจตนาจงใจ) • อจิตตกะ (ต้องอาบัติแม้ไม่มีเจตนา/ไม่รู้ตัว เช่น ฉันอาหารวิกาล ดื่มสุรา)', tone: 'indigo' },
+      { title: '๔. โทษ ๒ ด้าน', subtitle: 'โลกวัชชะ vs ปัณณัตติวัชชะ', desc: 'โลกวัชชะ (โทษทางโลก คนทั่วไปทำก็ผิด เช่น ลักทรัพย์ ฆ่าคน) • ปัณณัตติวัชชะ (ผิดเฉพาะพระบัญญัติ เช่น ขุดดิน ฉันวิกาล)', tone: 'purple' },
+    ],
+  },
+  'apatti-seven-detailed': {
+    headerTitle: 'อาบัติ ๗ กอง: มีอะไรบ้าง และแต่ละข้อมีความหมายว่าอย่างไร?',
+    badgeText: 'วินัยมุข เล่ม ๑',
+    theme: 'amber',
+    footerNote: 'นิยามบาลี ๗ กอง: ผู้พ่ายแพ้ (ปาราชิก) • อาศัยสงฆ์ (สังฆาทิเสส) • ความผิดหยาบ (ถุลลัจจัย) • ความดีตก (ปาจิตตีย์) • ติเตียนตน (ปาฏิเทสนียะ) • ทำชั่ว (ทุกกฏ) • พูดชั่ว (ทุพภาษิต)',
+    items: [
+      { title: '๑. ปาราชิก', subtitle: 'แปลว่า "ผู้พ่ายแพ้"', desc: 'โทษหนักที่สุด ขาดจากภิกษุภาวะทันที ดุจตาลยอดด้วน ดุจคนถูกตัดศีรษะ ไม่อาจบวชใหม่ได้ตลอดชีวิต (มี ๔ สิกขาบท)', tone: 'rose' },
+      { title: '๒. สังฆาทิเสส', subtitle: 'แปลว่า "อาศัยสงฆ์ต้น-ปลาย"', desc: 'โทษหนักปานกลาง ต้องอาศัยสงฆ์ในการลงกรรม (ปริวาส-มานัต) และสวดอัพภานเรียกเข้าหมู่ ๒๐ รูป (มี ๑๓ สิกขาบท)', tone: 'amber' },
+      { title: '๓. ถุลลัจจัย', subtitle: 'แปลว่า "ความผิดหยาบใหญ่"', desc: 'ความพยายามจะล่วงละเมิดปาราชิกหรือสังฆาทิเสส แต่ยังไม่สำเร็จสมบูรณ์ตามองค์ประกอบวินิจฉัย', tone: 'purple' },
+      { title: '๔. ปาจิตตีย์', subtitle: 'แปลว่า "ทำความดีให้ตกไป"', desc: 'การกระทำที่ยังกุศลธรรมและความดีงามให้ตกหล่น มี ๙๒ สิกขาบท (และนิสสัคคิยปาจิตตีย์ ๓๐)', tone: 'sky' },
+      { title: '๕. ปาฏิเทสนียะ', subtitle: 'แปลว่า "พึงแสดงคืนด้วยวาจา"', desc: 'อาบัติเบาที่ต้องกล่าวคำติเตียนตนเองต่อหน้าเพื่อนภิกษุ เกี่ยวกับระเบียบการฉันบิณฑบาต (มี ๔ สิกขาบท)', tone: 'indigo' },
+      { title: '๖. ทุกกฏ', subtitle: 'แปลว่า "การทำชั่ว / ทำไม่ดี"', desc: 'การละเมิดมารยาท เสขิยวัตร หรืออภิสมาจารอันไม่สมควรแก่สมณศากยบุตร', tone: 'emerald' },
+    ],
+  },
+  'apatti-samutthana-six': {
+    headerTitle: 'สมุฏฐานแห่งอาบัติ ๖ ทาง และ อาการต้องอาบัติ ๖ ประการ',
+    badgeText: 'วินัยมุข เล่ม ๑',
+    theme: 'indigo',
+    footerNote: 'ข้อสอบถามบ่อยมาก: "อาการที่ภิกษุต้องอาบัติ ข้อใดเลวที่สุด?" ตอบ: "ต้องด้วยความไม่ละอาย (เลวที่สุด)"',
+    items: [
+      { title: '๑. ต้องด้วยไม่ละอาย', subtitle: 'เลวที่สุด!', desc: 'รู้ว่าผิดพระวินัยแต่มักง่าย ละเลย จงใจฝืนทำโดยไม่ละอายต่อบาป (จัดเป็นข้อที่เลวที่สุด)', tone: 'rose' },
+      { title: '๒. ต้องด้วยไม่รู้', subtitle: 'ขาดการศึกษา', desc: 'ไม่รู้ว่ามีพระบัญญัติห้ามไว้ หรือไม่รู้ว่าสิ่งนั้นเป็นอาบัติ', tone: 'amber' },
+      { title: '๓. สงสัยแล้วขืนทำ', subtitle: 'ลังเลแต่สะเพร่า', desc: 'สงสัยอยู่ว่าผิดหรือไม่แต่ฝืนทำ (ถ้าผิดปรับตามวัตถุ ถ้าไม่ผิดปรับทุกกฏเพราะสงสัยแล้วขืนทำ)', tone: 'purple' },
+      { title: '๔. สำคัญว่าควรในของไม่ควร', subtitle: 'สำคัญผิด', desc: 'หลงเข้าใจผิดคิดว่าสิ่งต้องห้ามเป็นสิ่งทำได้ แล้วกระทำลงไป', tone: 'sky' },
+      { title: '๕. สำคัญว่าไม่ควรในของควร', subtitle: 'สำคัญผิด', desc: 'คิดว่าสิ่งทำได้เป็นสิ่งต้องห้าม แต่มีจิตคิดฝืนทำ จึงปรับอาบัติ', tone: 'indigo' },
+      { title: '๖. ต้องด้วยลืมสติ', subtitle: 'พลั้งเผลอ', desc: 'ขาดสติสัมปชัญญะ เผลอไผลทำลงไปด้วยความลืมตัว', tone: 'emerald' },
+    ],
+  },
+  'dhammasuksa-intro': {
+    headerTitle: 'ธรรมคือทางแห่งความสุข ๓ ประการ & กำเนิดหลักสูตรนักธรรม-ธรรมศึกษา',
+    badgeText: 'บทนำธรรมวิภาค',
+    theme: 'amber',
+    footerNote: 'พ.ศ. ๒๔๕๕ ตั้งนักธรรม • พ.ศ. ๒๔๗๒ ตั้งธรรมศึกษาตรี • พ.ศ. ๒๕๕๗ ปรับปรุงหลักสูตร ๓ ระดับ ๙ ช่วงชั้น',
+    items: [
+      { title: '๑. ทางมาแห่งความสุข ๓', subtitle: 'ความรู้ + อาชีพ + ศีลธรรม', desc: 'มนุษย์มักเอาแต่ความรู้และอาชีพ แต่ละทิ้งศีลธรรม จึงยังขาดความสุขแท้จริงทั้งในโลกนี้และโลกหน้า', tone: 'amber' },
+      { title: '๒. พระธรรมขันธ์ ๘๔,๐๐๐', subtitle: 'ธรรมวินัย (สัจธรรม + กฎระเบียบ)', desc: 'ธรรมคือความจริงในธรรมชาติ วินัยคือระเบียบเพื่อประโยชน์สังคม สรุปรวมลงที่ "ความไม่ประมาท"', tone: 'emerald' },
+      { title: '๓. พ.ศ. ๒๔๕๕ (นักธรรม)', subtitle: 'สมเด็จกรมพระยาวชิรญาณวโรรส', desc: 'ทรงตั้งหลักสูตรนักธรรมสำหรับพระภิกษุสามเณรเพื่อสร้างศาสนทายาทผู้รู้หลักธรรมวินัยถูกต้อง', tone: 'sky' },
+      { title: '๔. พ.ศ. ๒๔๗๒ (ธรรมศึกษา)', subtitle: 'กรมหลวงชินวรสิริวัฒน์', desc: 'ทรงขยายหลักสูตรธรรมศึกษาแก่ฆราวาส (ตรี ๒๔๗๒, โท ๒๔๗๓, เอก ๒๔๗๘) แพร่หลายทั่วประเทศ', tone: 'indigo' },
+    ],
+  },
+  'trilaksana-three': {
+    headerTitle: 'หมวด ๓ สำคัญเพิ่มเติม: สัปปุริสบัญญัติ ๓ • อธิปไตย ๓ • สามัญญลักษณะ ๓',
+    badgeText: 'หมวด ๓ (ติกะ)',
+    theme: 'indigo',
+    footerNote: 'ไตรลักษณ์: ไม่เที่ยง (อนิจจัง) • ทนอยู่ไม่ได้ (ทุกขัง) • บังคับไม่ได้ไม่ใช่ตัวตน (อนัตตา)',
+    items: [
+      { title: 'สัปปุริสบัญญัติ ๓', subtitle: 'ข้อที่สัตบุรุษตั้งไว้', desc: 'ทาน (สละของช่วยผู้อื่น) • ปัพพัชชา (ถือบวชเว้นเบียดเบียน) • มาตาปิตุอุปัฏฐาน (เลี้ยงดูบิดามารดา)', tone: 'amber' },
+      { title: 'อธิปไตย ๓', subtitle: 'ความเป็นใหญ่ในการทำความดี', desc: 'อัตตาธิปไตย (ถือตนเป็นใหญ่) • โลกาธิปไตย (ถือโลกเป็นใหญ่) • ธัมมาธิปไตย (ถือธรรมเป็นใหญ่ - ดีที่สุด)', tone: 'emerald' },
+      { title: 'สามัญญลักษณะ ๓', subtitle: 'กฎธรรมชาติ (ไตรลักษณ์)', desc: 'อนิจจตา (ไม่เที่ยง เกิด-ดับ) • ทุกขตา (เป็นทุกข์ คงทนไม่ได้) • อนัตตตา (ไม่ใช่ตัวตน บังคับไม่ได้)', tone: 'indigo' },
+    ],
+  },
+  'abhinha-five': {
+    headerTitle: 'อภิณหปัจจเวกขณะ ๕ (สิ่งที่ควรพิจารณาเนืองๆ ทุกวัน)',
+    badgeText: 'หมวด ๕ (ปัญจกะ)',
+    theme: 'rose',
+    footerNote: 'พิจารณา ๕ ประการนี้ช่วยบรรเทาความมัวเมาในวัย ความไม่มีโรค ชีวิต ความผูกพัน และทุจริตกรรม',
+    items: [
+      { title: '๑. ความแก่ (ชรา)', subtitle: 'เรามีความแก่เป็นธรรมดา', desc: 'บรรเทาความมัวเมาในความเป็นหนุ่มสาว (โยพพนมัททะ)', tone: 'amber' },
+      { title: '๒. ความเจ็บ (พยาธิ)', subtitle: 'เรามีความเจ็บไข้เป็นธรรมดา', desc: 'บรรเทาความมัวเมาว่าตนแข็งแรงไม่มีโรค (อาโรคยมัททะ)', tone: 'rose' },
+      { title: '๓. ความตาย (มรณะ)', subtitle: 'เรามีความตายเป็นธรรมดา', desc: 'บรรเทาความมัวเมาในชีวิต คิดว่าจะอยู่ค้ำฟ้า (ชีวิตมัททะ)', tone: 'purple' },
+      { title: '๔. ความพลัดพราก', subtitle: 'ต้องพลัดพรากจากของรัก', desc: 'บรรเทาความยึดติดผูกพันอาลัยในบุคคลและทรัพย์สิน', tone: 'sky' },
+      { title: '๕. กรรมเป็นของตน', subtitle: 'กัมมัสสกตา', desc: 'ทำดีได้ดี ทำชั่วได้ชั่ว บรรเทาความกล้าทำทุจริตทางกาย วาจา ใจ', tone: 'emerald' },
+    ],
+  },
+  'anupubbi-five': {
+    headerTitle: 'อนุปุพพิกถา ๕ (ธรรมกถาแสดงเป็นลำดับขั้น ฟอกอัธยาศัยผู้ฟัง)',
+    badgeText: 'หมวด ๕ (ปัญจกะ)',
+    theme: 'emerald',
+    footerNote: 'ทรงแสดงโปรดพระยสกุลบุตรเป็นท่านแรก เมื่อใจนุ่มนวลควรแก่ธรรมแล้วจึงตรัส "สามุกกังสิกเทศนา (อริยสัจ ๔)"',
+    items: [
+      { title: '๑. ทานกถา', subtitle: 'กล่าวถึงการให้ทาน', desc: 'ขจัดความตระหนี่เห็นแก่ตัว ปลูกฝังน้ำใจเอื้อเฟื้อเผื่อแผ่', tone: 'amber' },
+      { title: '๒. สีลกถา', subtitle: 'กล่าวถึงการรักษาศีล', desc: 'ฝึกกายวาจาให้เรียบร้อย ปราศจากโทษและเวรภัยต่อสังคม', tone: 'emerald' },
+      { title: '๓. สัคคกถา', subtitle: 'กล่าวถึงผลดีและสวรรค์', desc: 'ชี้ให้เห็นอานิสงส์อันน่ายินดีของทานและศีลเพื่อเกิดกำลังใจ', tone: 'sky' },
+      { title: '๔. กามาทีนวกถา', subtitle: 'กล่าวถึงโทษของกาม', desc: 'ชี้ให้เห็นความแปรปรวนเจือทุกข์ของกามคุณ มิให้ลุ่มหลงมัวเมา', tone: 'rose' },
+      { title: '๕. เนกขัมมานิสังสกถา', subtitle: 'อานิสงส์การออกจากกาม', desc: 'ปลุกฉันทะแสวงหาความสงบประณีตและการประพฤติพรหมจรรย์', tone: 'indigo' },
+    ],
+  },
+  'samparayika-four': {
+    headerTitle: 'สัมปรายิกัตถประโยชน์ ๔ (ประโยชน์ภายหน้า ๔ ประการ)',
+    badgeText: 'คิหิปฏิบัติ',
+    theme: 'sky',
+    footerNote: 'คู่กับทิฏฐธัมมิกัตถประโยชน์ ๔ (ประโยชน์ปัจจุบัน: อุ อา กะ สะ) ทำให้ชีวิตสมบูรณ์ทั้งโลกนี้และโลกหน้า',
+    items: [
+      { title: '๑. สัทธาสัมปทา', subtitle: 'ถึงพร้อมด้วยศรัทธา', desc: 'เชื่อสิ่งที่ควรเชื่อด้วยเหตุผล เช่น เชื่อกฎแห่งกรรม ทำดีได้ดี ทำชั่วได้ชั่ว', tone: 'sky' },
+      { title: '๒. สีลสัมปทา', subtitle: 'ถึงพร้อมด้วยศีล', desc: 'รักษากาย วาจา ให้เรียบร้อยบริสุทธิ์ ไม่มีโทษเบียดเบียนตนและผู้อื่น', tone: 'emerald' },
+      { title: '๓. จาคสัมปทา', subtitle: 'ถึงพร้อมด้วยการบริจาค', desc: 'มีจิตเสียสละ แบ่งปันเฉลี่ยสุขให้แก่ผู้อื่น สละกิเลสความตระหนี่', tone: 'amber' },
+      { title: '๔. ปัญญาสัมปทา', subtitle: 'ถึงพร้อมด้วยปัญญา', desc: 'รอบรู้บาป บุญ คุณ โทษ ประโยชน์ และมิใช่ประโยชน์ ตามความเป็นจริง', tone: 'indigo' },
+    ],
+  },
+  'patihariya-three': {
+    headerTitle: 'การศึกษาพุทธประวัติ: วรรณกรรมสำคัญ & ปาฏิหาริย์ ๓ ประการ',
+    badgeText: 'บทนำพุทธประวัติ',
+    theme: 'amber',
+    footerNote: 'พระพุทธองค์ทรงสรรเสริญ "อนุสาสนีปาฏิหาริย์" ว่าเป็นยอดแห่งปาฏิหาริย์ทั้งปวง',
+    items: [
+      { title: '๑. อิทธิปาฏิหาริย์', subtitle: 'ฤทธิ์เดชเหนือธรรมชาติ', desc: 'การแสดงฤทธิ์อัศจรรย์ แต่พระพุทธองค์ไม่ทรงสรรเสริญเพราะให้คนหลงง่าย', tone: 'rose' },
+      { title: '๒. อาเทศนาปาฏิหาริย์', subtitle: 'ทายใจและอัธยาศัย', desc: 'การกำหนดรู้วาระจิต ความคิด และอุปนิสัยของผู้ฟังได้อย่างแม่นยำ', tone: 'sky' },
+      { title: '๓. อนุสาสนีปาฏิหาริย์', subtitle: 'คำสอนที่ปฏิบัติได้ผลจริง', desc: 'ยอดแห่งปาฏิหาริย์! สั่งสอนแยบคาย นำไปปฏิบัติแล้วพ้นทุกข์ได้จริงเป็นอัศจรรย์', tone: 'emerald' },
+      { title: 'คัมภีร์พุทธประวัติ', subtitle: 'นิทานกถา & ปฐมสมโพธิ', desc: 'นิทานกถา ๓ ภาค (ทูเร-อวิทูเร-สันติเกนิทาน) และพระปฐมสมโพธิกถา ร.๓', tone: 'indigo' },
+    ],
+  },
+  'tipitaka-three': {
+    headerTitle: 'โครงสร้างพระไตรปิฎก ๓ ปิฎก (๔๕ เล่ม • ๘๔,๐๐๐ พระธรรมขันธ์) & คัมภีร์อธิบายความ',
+    badgeText: 'อปรกาล',
+    theme: 'indigo',
+    footerNote: 'ลำดับชั้นคัมภีร์บาลี: บาลี (พระไตรปิฎก) → อรรถกถา (อธิบายพระไตรปิฎก) → ฎีกา (ขยายอรรถกถา) → อนุฎีกา',
+    items: [
+      { title: '๑. พระวินัยปิฎก', subtitle: '๒๑,๐๐๐ พระธรรมขันธ์', desc: 'ว่าด้วยศีล ข้อห้าม และระเบียบปฏิบัติของสงฆ์ (อรรถกถา: สมันตปาสาทิกา)', tone: 'amber' },
+      { title: '๒. พระสุตตันตปิฎก', subtitle: '๒๑,๐๐๐ พระธรรมขันธ์', desc: 'ว่าด้วยพระธรรมเทศนา ๕ นิกาย (ทีฆะ มัชฌิมะ สังยุตตะ อังคุตตระ ขุททกะ)', tone: 'emerald' },
+      { title: '๓. พระอภิธรรมปิฎก', subtitle: '๔๒,๐๐๐ พระธรรมขันธ์', desc: 'ว่าด้วยธรรมล้วนๆ ปรมัตถธรรม ๔ (จิต เจตสิก รูป นิพพาน) รวม ๗ คัมภีร์', tone: 'sky' },
+      { title: 'คัมภีร์รุ่นหลัง', subtitle: 'อรรถกถา • ฎีกา • อนุฎีกา', desc: 'อธิบายขยายความพระพุทธพจน์ต่อเนื่องเป็นระบบเพื่อให้ผู้ศึกษาเข้าใจแจ่มแจ้ง', tone: 'purple' },
+    ],
+  },
+};
+
+const StructuredDhammaDiagram: React.FC<{ config: StructuredDiagramConfig }> = ({ config }) => {
+  const wrapperClass =
+    config.theme === 'rose'
+      ? 'bg-gradient-to-br from-rose-50/80 via-white to-amber-50/40 border-rose-200'
+      : config.theme === 'emerald'
+      ? 'bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/40 border-emerald-200'
+      : config.theme === 'sky'
+      ? 'bg-gradient-to-br from-sky-50/80 via-white to-indigo-50/40 border-sky-200'
+      : config.theme === 'indigo'
+      ? 'bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/40 border-indigo-200'
+      : 'bg-gradient-to-br from-amber-50/80 via-white to-orange-50/40 border-amber-200';
+
+  const colsClass =
+    config.items.length === 2
+      ? 'sm:grid-cols-2'
+      : config.items.length === 3
+      ? 'sm:grid-cols-3'
+      : config.items.length === 4
+      ? 'sm:grid-cols-2 lg:grid-cols-4'
+      : config.items.length === 5
+      ? 'sm:grid-cols-2 lg:grid-cols-5'
+      : 'sm:grid-cols-2 lg:grid-cols-3';
+
+  return (
+    <div className={`border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 ${wrapperClass}`}>
+      <div className="flex items-center justify-between gap-2 border-b border-black/10 pb-2">
+        <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+          <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>{config.headerTitle}</span>
+        </span>
+        <span className="text-[10px] bg-white/90 border border-black/10 text-slate-700 px-2.5 py-0.5 rounded-full font-bold shrink-0">
+          {config.badgeText}
+        </span>
+      </div>
+
+      <div className={`grid grid-cols-1 ${colsClass} gap-2.5 text-xs`}>
+        {config.items.map((item, idx) => (
+          <div
+            key={idx}
+            className={`p-3 rounded-xl border shadow-2xs space-y-1 ${TONE_CARD_STYLES[item.tone] || TONE_CARD_STYLES.amber}`}
+          >
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="font-bold text-xs leading-snug">{item.title}</span>
+              <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${TONE_BADGE_STYLES[item.tone] || TONE_BADGE_STYLES.amber}`}>
+                {idx + 1}
+              </span>
+            </div>
+            <div className="text-[11px] font-semibold opacity-80">{item.subtitle}</div>
+            <p className="text-[11px] text-slate-600 leading-relaxed pt-0.5">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      {config.footerNote && (
+        <div className="text-[11px] font-semibold text-slate-700 bg-white/80 border border-black/5 rounded-xl px-3 py-2 flex items-start gap-2">
+          <Lightbulb className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+          <span>{config.footerNote}</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const DhammaIllustration: React.FC<IllustrationProps> = (props) => {
-  const { id, title, categoryTag, keyConcept, paliTerms, diagramItems, bulletPoints } = props;
+  const { id: rawId, title, categoryTag, keyConcept, paliTerms, diagramItems, bulletPoints } = props;
+  const id = (rawId && ID_ALIASES[rawId]) || rawId;
+  if (id && STRUCTURED_DIAGRAMS[id]) {
+    return <StructuredDhammaDiagram config={STRUCTURED_DIAGRAMS[id]} />;
+  }
   switch (id) {
 
     // -------------------------------------------------------------
@@ -2246,53 +2746,7 @@ export const DhammaIllustration: React.FC<IllustrationProps> = (props) => {
     // 51. การจัดโต๊ะหมู่บูชาและเครื่องสักการะ (table-altar-set)
     // -------------------------------------------------------------
     case 'table-altar-set':
-      return (
-        <div className="bg-gradient-to-br from-amber-50 to-orange-50/60 border border-amber-300 rounded-2xl p-5 shadow-xs space-y-3.5">
-          <div className="flex items-center justify-between border-b border-amber-200/80 pb-2">
-            <span className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-600" />
-              <span>ผังมาตรฐานการจัดโต๊ะหมู่บูชาและลำดับการจุดธูปเทียนบูชาพระ</span>
-            </span>
-            <span className="text-[10px] bg-amber-500 text-white px-2.5 py-0.5 rounded-full font-bold">ศาสนพิธี</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div className="p-3.5 bg-white rounded-xl border border-amber-200 text-center space-y-2 shadow-2xs">
-              <div className="w-10 h-10 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-amber-700 text-lg font-bold">
-                🪷
-              </div>
-              <span className="font-bold text-amber-900 block text-xs">ชั้นสูงสุด: พระพุทธรูป</span>
-              <p className="text-[11px] text-slate-600 leading-relaxed">
-                ประดิษฐาน ณ โต๊ะตัวบนสุดตรงกลาง หันพระพักตร์ไปทางทิศตะวันออกหรือทิศเหนือ
-              </p>
-            </div>
-
-            <div className="p-3.5 bg-white rounded-xl border border-amber-200 text-center space-y-2 shadow-2xs">
-              <div className="w-10 h-10 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-amber-700 text-lg font-bold">
-                🕯️
-              </div>
-              <span className="font-bold text-amber-900 block text-xs">แจกันดอกไม้ ๒ ข้าง & เชิงเทียน ๒ เล่ม</span>
-              <p className="text-[11px] text-slate-600 leading-relaxed">
-                ดอกไม้บูชาพระสงฆ์ · เทียนเล่มขวาบูชาพระธรรม · เทียนเล่มซ้ายบูชาพระวินัย
-              </p>
-            </div>
-
-            <div className="p-3.5 bg-white rounded-xl border border-amber-200 text-center space-y-2 shadow-2xs">
-              <div className="w-10 h-10 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-amber-700 text-lg font-bold">
-                💨
-              </div>
-              <span className="font-bold text-amber-900 block text-xs">แถวหน้า: กระถางธูป ๓ ดอก</span>
-              <p className="text-[11px] text-slate-600 leading-relaxed">
-                บูชาพระพุทธคุณ ๓ ประการ: พระบริสุทธิคุณ, พระปัญญาคุณ, พระมหากรุณาธิคุณ
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-amber-100/70 rounded-xl p-2.5 text-[11px] text-amber-900 font-semibold flex items-center justify-between flex-wrap gap-2">
-            <span>✨ <strong>ลำดับการจุด:</strong> จุดเทียนขวาของพระพุทธรูปก่อน ➔ จุดเทียนซ้าย ➔ จุดธูป ๓ ดอก ➔ กราบเบญจางคประดิษฐ์ ๓ ครั้ง</span>
-          </div>
-        </div>
-      );
+      return <AltarTableGuide />;
 
     // -------------------------------------------------------------
     // 52. สังเวชนียสถาน ๔ ตำบล (four-buddha-places)
