@@ -81,7 +81,7 @@ export const DHAMMA_FLASHCARDS_DATA: Flashcard[] = [
     id: 5,
     subject: 'dhamma',
     subjectLabel: 'ธรรมวิภาค',
-    pali: 'บุพพการี (Pubbakārī)',
+    pali: 'บุพการี (Pubbakārī)',
     translation: 'ผู้ทำอุปการะมาก่อน',
     meaning: 'ผู้ที่ให้ความช่วยเหลือเกื้อกูลแก่ผู้อื่นก่อนโดยมิได้หวังผลตอบแทน เช่น บิดามารดา ครูอาจารย์ พระพุทธเจ้า',
     memoryMnemonic: 'บุพพ = ก่อน, การี = ผู้ทำ -> ผู้ทำคุณก่อน',

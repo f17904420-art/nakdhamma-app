@@ -54,7 +54,7 @@ export const INFOGRAPHICS_LIST: InfographicItem[] = [
   },
   {
     id: 'pubbakari',
-    title: 'ขันติ-โสรัจจะ & บุพพการี-กตัญญูกตเวที',
+    title: 'ขันติ-โสรัจจะ & บุพการี-กตัญญูกตเวที',
     category: 'dhamma',
     categoryLabel: 'ธรรมวิภาค',
     tag: 'หมวด ๒',
@@ -110,7 +110,7 @@ export const INFOGRAPHICS_LIST: InfographicItem[] = [
   },
   {
     id: 'anupubbi-five',
-    title: 'อนุปุพพิกถา ๕ (เทศนาฟอกอัธยาศัยตามลำดับ)',
+    title: 'อนุปุพพีกถา ๕ (เทศนาฟอกอัธยาศัยตามลำดับ)',
     category: 'dhamma',
     categoryLabel: 'ธรรมวิภาค',
     tag: 'หมวด ๕',
@@ -408,7 +408,7 @@ export const INFOGRAPHICS_LIST: InfographicItem[] = [
     category: 'vinai',
     categoryLabel: 'วินัยมุข',
     tag: 'อาบัติ ๗ กอง',
-    summary: 'ปาราชิก (พ่ายแพ้) สังฆาทิเสส ถุลลัจจัย ปาจิตตีย์ ปาฏิเทสนียะ ทุกกฏ ทุพภาษิต'
+    summary: 'ปาราชิก (พ่ายแพ้) สังฆาทิเสส ถุลลัจจัย ปาจิตตีย์ ปาฏิเทสนียะ ทุกกฏ ทุพภาสิต'
   },
   {
     id: 'apatti-samutthana-six',
@@ -424,7 +424,7 @@ export const INFOGRAPHICS_LIST: InfographicItem[] = [
     category: 'vinai',
     categoryLabel: 'วินัยมุข',
     tag: 'บทนำวินัย',
-    summary: 'ปาราชิก สังฆาทิเสส ถุลลัจจัย ปาจิตตีย์ ปาฏิเทสนียะ ทุกกฏ ทุพภาษิต'
+    summary: 'ปาราชิก สังฆาทิเสส ถุลลัจจัย ปาจิตตีย์ ปาฏิเทสนียะ ทุกกฏ ทุพภาสิต'
   },
   {
     id: 'parajika-four',

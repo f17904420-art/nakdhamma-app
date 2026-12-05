@@ -724,9 +724,20 @@ export const TeachingSlideDeck: React.FC = () => {
             {/* Pali Terms Vocabulary Cards (if present) */}
             {currentSlide.paliTerms && currentSlide.paliTerms.length > 0 && (
               <div className="bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4 space-y-2.5">
-                <div className="text-xs font-bold text-amber-800 uppercase tracking-wider flex items-center space-x-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-amber-600" />
-                  <span>คำศัพท์บาลีและคำจำกัดความตามแบบเรียน</span>
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="text-xs font-bold text-amber-800 uppercase tracking-wider flex items-center space-x-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-amber-600" />
+                    <span>คำศัพท์บาลีและคำจำกัดความตามแบบเรียน</span>
+                  </div>
+                  <a
+                    href="https://www.pariyat.com/downloads/item/%E0%B8%9E%E0%B8%88%E0%B8%99%E0%B8%B2%E0%B8%99%E0%B8%B8%E0%B8%81%E0%B8%A3%E0%B8%A1-%E0%B8%9A%E0%B8%B2%E0%B8%A5%E0%B8%B5-%E0%B9%84%E0%B8%97%E0%B8%A2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-1 text-[11px] font-bold text-amber-800 bg-white hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg transition-colors"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    <span>อ้างอิง: พจนานุกรม บาลี-ไทย (pariyat.com)</span>
+                  </a>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                   {currentSlide.paliTerms.map((term, idx) => (
