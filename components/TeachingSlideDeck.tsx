@@ -9,6 +9,7 @@ import {
 } from '@/lib/teachingSlidesData';
 import { DhammaIllustration } from '@/components/DhammaIllustrations';
 import { SubjectIntroductionCard } from '@/components/SubjectIntroductionCard';
+import { SlidePresentationModal } from '@/components/SlidePresentationModal';
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -126,6 +127,7 @@ export const TeachingSlideDeck: React.FC = () => {
   const [revealedNotes, setRevealedNotes] = useState<Record<number, boolean>>({});
   const [deckSubjectFilter, setDeckSubjectFilter] = useState<SubjectId>('dhamma');
   const [showIntroModal, setShowIntroModal] = useState<boolean>(false);
+  const [showPresentationMode, setShowPresentationMode] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -201,7 +203,7 @@ export const TeachingSlideDeck: React.FC = () => {
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (viewMode !== 'slides') return;
+      if (viewMode !== 'slides' || showPresentationMode) return;
       if (e.key === 'ArrowRight' || e.key === ' ') {
         handleNextSlide();
       } else if (e.key === 'ArrowLeft') {
@@ -213,7 +215,7 @@ export const TeachingSlideDeck: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentSlideIndex, currentDeck.slides.length, isFullscreen, viewMode]);
+  }, [currentSlideIndex, currentDeck.slides.length, isFullscreen, viewMode, showPresentationMode]);
 
   const handleNextSlide = () => {
     if (currentSlideIndex < currentDeck.slides.length - 1) {
@@ -610,6 +612,16 @@ export const TeachingSlideDeck: React.FC = () => {
               >
                 <BookOpen className="w-3.5 h-3.5 text-amber-600" />
                 <span className="hidden md:inline">บทนำวิชา</span>
+              </button>
+
+              {/* Presentation Slide-Show Teaching Button (สื่อการสอน) */}
+              <button
+                onClick={() => setShowPresentationMode(true)}
+                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border border-amber-600 font-bold transition-all text-xs shadow-xs active:scale-95 cursor-pointer"
+                title="เปิดโหมดนำเสนอสื่อการสอนแบบสไลด์เต็มจอสำหรับเรื่องนี้"
+              >
+                <Presentation className="w-3.5 h-3.5" />
+                <span>สื่อการสอน</span>
               </button>
 
               {/* Fullscreen toggle */}
@@ -1267,6 +1279,16 @@ export const TeachingSlideDeck: React.FC = () => {
             )}
           </div>
         </div>
+      )}
+
+      {/* Presentation Slide-Show Teaching Modal */}
+      {showPresentationMode && (
+        <SlidePresentationModal
+          deck={currentDeck}
+          initialSlideIndex={currentSlideIndex}
+          onClose={() => setShowPresentationMode(false)}
+          onSyncSlideIndex={(idx) => setCurrentSlideIndex(idx)}
+        />
       )}
 
     </div>
