@@ -547,67 +547,47 @@ export const TeachingSlideDeck: React.FC = () => {
               </span>
             </div>
 
-            {/* Slide Tracker & Controls */}
-            <div className="flex items-center space-x-2">
-              {/* Quiz Score Badge */}
-              {totalDeckQuizzes > 0 && (
-                <div 
-                  onClick={scrollToQuiz}
-                  className="cursor-pointer flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-amber-100/80 hover:bg-amber-200/80 border border-amber-300 text-amber-900 font-bold transition-all text-[11px]"
-                  title="คลิกเพื่อเลื่อนไปยังคำถามเช็คความเข้าใจ"
-                >
-                  <Award className="w-3.5 h-3.5 text-amber-600" />
-                  <span>ตอบถูก {correctDeckQuizzes}/{totalDeckQuizzes}</span>
-                </div>
-              )}
-
-              {/* Jump to Quiz button */}
-              {currentSlide.quiz && (
+            {/* Slide Tracker & Clean Controls */}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Single Combined Quiz Button */}
+              {(totalDeckQuizzes > 0 || currentSlide.quiz) && (
                 <button
                   onClick={scrollToQuiz}
-                  className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold transition-all"
-                  title="เลื่อนไปยังคำถามเช็คความเข้าใจของสไลด์นี้"
+                  className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold transition-all text-xs cursor-pointer"
+                  title="เลื่อนไปยังคำถามทบทวนความเข้าใจท้ายสไลด์"
                 >
                   <HelpCircle className="w-3.5 h-3.5 text-indigo-600" />
-                  <span className="hidden sm:inline">มีคำถามทบทวน</span>
+                  <span className="hidden sm:inline">คำถามทบทวน</span>
+                  {totalDeckQuizzes > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-white text-indigo-700 text-[11px] font-extrabold border border-indigo-200">
+                      {correctDeckQuizzes}/{totalDeckQuizzes}
+                    </span>
+                  )}
                 </button>
               )}
 
-              <span className="font-bold text-slate-600">
+              <span className="px-2 py-1 rounded-lg bg-white border border-amber-200/80 font-extrabold text-slate-700 text-xs">
                 {currentSlideIndex + 1}/{currentDeck.slides.length}
               </span>
-
-              {/* Auto Play toggle */}
-              <button
-                onClick={() => setIsPlaying(!isPlaying)}
-                className={`p-1.5 rounded-lg border transition-all ${
-                  isPlaying 
-                    ? 'bg-rose-500 text-white border-rose-600' 
-                    : 'bg-white text-slate-600 border-amber-200 hover:bg-amber-50'
-                }`}
-                title={isPlaying ? 'หยุดเล่นอัตโนมัติ' : 'เล่นสไลด์อัตโนมัติ (7 วินาที/หน้า)'}
-              >
-                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              </button>
 
               {/* Teacher notes toggle */}
               <button
                 onClick={() => setShowTeacherNotes(!showTeacherNotes)}
-                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border transition-all font-semibold ${
+                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border transition-all font-bold text-xs cursor-pointer ${
                   showTeacherNotes
                     ? 'bg-indigo-600 text-white border-indigo-700'
                     : 'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50'
                 }`}
-                title="เปิด/ปิด บันทึกช่วยสอนสำหรับพระอาจารย์"
+                title="เปิด/ปิด บันทึกช่วยสอนสำหรับผู้สอน"
               >
                 <Lightbulb className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">บันทึกช่วยสอน</span>
+                <span className="hidden md:inline">บันทึกช่วยสอน</span>
               </button>
 
               {/* Subject Introduction Button */}
               <button
                 onClick={() => setShowIntroModal(true)}
-                className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold transition-all text-xs"
+                className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold transition-all text-xs cursor-pointer"
                 title="เปิดอ่านบทนำและโครงสร้างหลักสูตรของวิชานี้"
               >
                 <BookOpen className="w-3.5 h-3.5 text-amber-600" />
@@ -617,7 +597,7 @@ export const TeachingSlideDeck: React.FC = () => {
               {/* Presentation Slide-Show Teaching Button (สื่อการสอน) */}
               <button
                 onClick={() => setShowPresentationMode(true)}
-                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border border-amber-600 font-bold transition-all text-xs shadow-xs active:scale-95 cursor-pointer"
+                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border border-amber-600 font-extrabold transition-all text-xs shadow-xs active:scale-95 cursor-pointer"
                 title="เปิดโหมดนำเสนอสื่อการสอนแบบสไลด์เต็มจอสำหรับเรื่องนี้"
               >
                 <Presentation className="w-3.5 h-3.5" />
