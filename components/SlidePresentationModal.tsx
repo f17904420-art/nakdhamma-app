@@ -9,7 +9,6 @@ import {
   Maximize2,
   Minimize2,
   Lightbulb,
-  HelpCircle,
   Eye,
   EyeOff,
   CheckCircle2,
@@ -49,9 +48,6 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
   const [revealMode, setRevealMode] = useState<boolean>(false);
   const [revealedCount, setRevealedCount] = useState<number>(1);
   const [showNotes, setShowNotes] = useState<boolean>(false);
-  const [showQuizOverlay, setShowQuizOverlay] = useState<boolean>(false);
-  const [selectedQuizOpt, setSelectedQuizOpt] = useState<number | null>(null);
-  const [quizRevealed, setQuizRevealed] = useState<boolean>(false);
   const [autoPlay, setAutoPlay] = useState<boolean>(false);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(false);
   const [showToolsMenu, setShowToolsMenu] = useState<boolean>(false);
@@ -68,9 +64,6 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
 
   useEffect(() => {
     setRevealedCount(1);
-    setShowQuizOverlay(false);
-    setSelectedQuizOpt(null);
-    setQuizRevealed(false);
     if (onSyncSlideIndex && frameIndex >= 1 && frameIndex <= deck.slides.length) {
       onSyncSlideIndex(frameIndex - 1);
     }
@@ -111,24 +104,16 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
   }, []);
 
   const goNext = useCallback(() => {
-    if (showQuizOverlay) {
-      setShowQuizOverlay(false);
-      return;
-    }
     if (currentSlide && revealMode && revealedCount < currentSlide.bulletPoints.length) {
       setRevealedCount((c) => c + 1);
       return;
     }
     setFrameIndex((prev) => (prev < totalFrames - 1 ? prev + 1 : prev));
-  }, [showQuizOverlay, currentSlide, revealMode, revealedCount, totalFrames]);
+  }, [currentSlide, revealMode, revealedCount, totalFrames]);
 
   const goPrev = useCallback(() => {
-    if (showQuizOverlay) {
-      setShowQuizOverlay(false);
-      return;
-    }
     setFrameIndex((prev) => (prev > 0 ? prev - 1 : prev));
-  }, [showQuizOverlay]);
+  }, []);
 
   useEffect(() => {
     if (!autoPlay) return;
@@ -153,8 +138,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
         e.preventDefault();
         goPrev();
       } else if (e.key === 'Escape') {
-        if (showQuizOverlay) setShowQuizOverlay(false);
-        else if (showSlideDrawer) setShowSlideDrawer(false);
+        if (showSlideDrawer) setShowSlideDrawer(false);
         else if (showToolsMenu) setShowToolsMenu(false);
         else {
           if (document.fullscreenElement) {
@@ -164,15 +148,13 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
         }
       } else if (e.key.toLowerCase() === 'n') {
         setShowNotes((v) => !v);
-      } else if (e.key.toLowerCase() === 'q' && currentSlide?.quiz) {
-        setShowQuizOverlay((v) => !v);
       } else if (e.key.toLowerCase() === 'f') {
         toggleNativeFullscreen();
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [goNext, goPrev, onClose, showQuizOverlay, showSlideDrawer, showToolsMenu, currentSlide, toggleNativeFullscreen]);
+  }, [goNext, goPrev, onClose, showSlideDrawer, showToolsMenu, toggleNativeFullscreen]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -209,7 +191,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
           </span>
         </div>
 
-        {/* Right: Only 4 Clean, Easy-to-Understand Controls */}
+        {/* Right: Only 3 Clean, Easy-to-Understand Controls */}
         <div className="flex items-center gap-2 shrink-0">
           {/* 1. Font Size Toggle (ใหญ่ / ใหญ่พิเศษ) */}
           <button
@@ -225,23 +207,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
             <span>{isXL ? 'ตัวใหญ่พิเศษ' : 'ขยายตัวอักษร'}</span>
           </button>
 
-          {/* 2. Classroom Quiz Button (if slide has quiz) */}
-          {currentSlide?.quiz && (
-            <button
-              onClick={() => setShowQuizOverlay((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
-                showQuizOverlay
-                  ? 'bg-indigo-600 text-white border-indigo-700'
-                  : 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
-              }`}
-              title="เปิดคำถามถาม–ตอบในห้องเรียน (ปุ่ม Q)"
-            >
-              <HelpCircle className="w-4 h-4" />
-              <span className="hidden sm:inline">ถาม–ตอบ</span>
-            </button>
-          )}
-
-          {/* 3. Clean Tools Dropdown (keeps top bar uncluttered!) */}
+          {/* 2. Clean Tools Dropdown (keeps top bar uncluttered!) */}
           <div className="relative" ref={toolsMenuRef}>
             <button
               onClick={() => setShowToolsMenu((v) => !v)}
@@ -561,26 +527,15 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
             </div>
 
             {/* High-Contrast Key Takeaway Banner */}
-            <div className="px-6 sm:px-10 lg:px-14 py-3.5 sm:py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-between gap-4 shrink-0">
-              <div className="flex items-center gap-3 min-w-0">
-                <Award className="w-7 h-7 text-yellow-200 shrink-0" />
-                <p
-                  className={`font-extrabold leading-snug ${
-                    isXL ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
-                  }`}
-                >
-                  สรุปหัวใจสำคัญ: {currentSlide.keyConcept}
-                </p>
-              </div>
-              {currentSlide.quiz && (
-                <button
-                  onClick={() => setShowQuizOverlay(true)}
-                  className="shrink-0 px-4 py-2 rounded-xl bg-white text-amber-900 hover:bg-amber-50 font-extrabold text-sm sm:text-base shadow-sm transition-all cursor-pointer hidden sm:flex items-center gap-1.5"
-                >
-                  <HelpCircle className="w-4 h-4 text-amber-600" />
-                  <span>ถาม–ตอบ</span>
-                </button>
-              )}
+            <div className="px-6 sm:px-10 lg:px-14 py-3.5 sm:py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center gap-3 shrink-0">
+              <Award className="w-7 h-7 text-yellow-200 shrink-0" />
+              <p
+                className={`font-extrabold leading-snug ${
+                  isXL ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
+                }`}
+              >
+                สรุปหัวใจสำคัญ: {currentSlide.keyConcept}
+              </p>
             </div>
 
             {/* Optional Teacher Notes Drawer */}
@@ -657,81 +612,6 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
                 <CheckCircle2 className="w-5 h-5" />
                 <span>จบการนำเสนอ</span>
               </button>
-            </div>
-          </div>
-        )}
-
-        {/* INTERACTIVE CLASSROOM QUIZ OVERLAY (BIG & READABLE) */}
-        {showQuizOverlay && currentSlide?.quiz && (
-          <div className="absolute inset-0 z-40 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8">
-            <div className="w-full max-w-4xl bg-white rounded-3xl border-2 border-indigo-300 shadow-2xl p-6 sm:p-10 space-y-6 max-h-full overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-indigo-100 pb-4">
-                <div className="flex items-center gap-2 text-indigo-900 font-extrabold text-lg sm:text-xl">
-                  <HelpCircle className="w-6 h-6 text-indigo-600" />
-                  <span>คำถามชวนคิดในห้องเรียน</span>
-                </div>
-                <button
-                  onClick={() => setShowQuizOverlay(false)}
-                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <p className="text-xl sm:text-3xl font-extrabold text-slate-950 leading-snug">
-                {currentSlide.quiz.question}
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {currentSlide.quiz.options.map((opt, idx) => {
-                  const isCorrect = idx === currentSlide.quiz?.correctIndex;
-                  const isSelected = selectedQuizOpt === idx;
-                  let cls = 'bg-slate-50 border-slate-200 text-slate-900 hover:border-indigo-400 hover:bg-indigo-50/40';
-                  if (quizRevealed) {
-                    if (isCorrect) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400/40 font-extrabold';
-                    else if (isSelected) cls = 'bg-rose-50 border-rose-400 text-rose-900';
-                    else cls = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
-                  } else if (isSelected) {
-                    cls = 'bg-indigo-50 border-indigo-500 text-indigo-950 ring-2 ring-indigo-400/40 font-extrabold';
-                  }
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => setSelectedQuizOpt(idx)}
-                      className={`p-4 sm:p-5 rounded-2xl border-2 text-left text-base sm:text-xl font-bold transition-all cursor-pointer flex items-start gap-3 ${cls}`}
-                    >
-                      <span className="w-8 h-8 rounded-xl bg-white border-2 border-slate-300 text-base font-extrabold flex items-center justify-center shrink-0">
-                        {['ก', 'ข', 'ค', 'ง'][idx]}
-                      </span>
-                      <span>{opt}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {quizRevealed && (
-                <div className="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-950 text-base sm:text-xl font-semibold leading-relaxed">
-                  <strong>เฉลย:</strong> {currentSlide.quiz.explanation}
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-3">
-                {!quizRevealed ? (
-                  <button
-                    onClick={() => setQuizRevealed(true)}
-                    className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base sm:text-lg shadow-sm cursor-pointer"
-                  >
-                    เฉลยคำตอบ
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setShowQuizOverlay(false)}
-                    className="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base sm:text-lg shadow-sm cursor-pointer"
-                  >
-                    กลับสู่สไลด์
-                  </button>
-                )}
-              </div>
             </div>
           </div>
         )}
