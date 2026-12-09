@@ -12,7 +12,6 @@ import {
   Eye,
   EyeOff,
   CheckCircle2,
-  Award,
   Sparkles,
   BookOpen,
   Play,
@@ -524,18 +523,6 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
                   )}
                 </div>
               )}
-            </div>
-
-            {/* High-Contrast Key Takeaway Banner */}
-            <div className="px-6 sm:px-10 lg:px-14 py-3.5 sm:py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center gap-3 shrink-0">
-              <Award className="w-7 h-7 text-yellow-200 shrink-0" />
-              <p
-                className={`font-extrabold leading-snug ${
-                  isXL ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
-                }`}
-              >
-                สรุปหัวใจสำคัญ: {currentSlide.keyConcept}
-              </p>
             </div>
 
             {/* Optional Teacher Notes Drawer */}
