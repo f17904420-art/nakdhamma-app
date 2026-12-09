@@ -305,9 +305,26 @@ export const TeachingSlideDeck: React.FC = () => {
     });
   };
 
+  const handleOpenPresentation = () => {
+    setShowPresentationMode(true);
+    if (typeof document !== 'undefined' && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  };
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        setIsFullscreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      containerRef.current?.requestFullscreen?.().then(() => {
+      document.documentElement.requestFullscreen?.().then(() => {
         setIsFullscreen(true);
       }).catch(() => {
         setIsFullscreen(!isFullscreen);
@@ -533,11 +550,13 @@ export const TeachingSlideDeck: React.FC = () => {
       {/* ========================================================================= */}
       {viewMode === 'slides' ? (
         <div className={`bg-white border border-amber-200/80 rounded-3xl overflow-hidden shadow-md transition-all ${
-          isFullscreen ? 'fixed inset-0 z-50 rounded-none overflow-y-auto p-4 sm:p-8 bg-slate-900 text-white' : ''
+          isFullscreen ? 'fixed inset-0 z-50 rounded-none border-0 overflow-y-auto bg-[#FFFDF8] text-slate-900' : ''
         }`}>
           
           {/* Slide Player Top Toolbar */}
-          <div className="px-5 py-3.5 bg-gradient-to-r from-amber-500/10 via-amber-400/10 to-orange-500/10 border-b border-amber-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className={`px-5 py-3.5 bg-gradient-to-r from-amber-50 via-white to-orange-50/70 border-b border-amber-200/70 flex flex-wrap items-center justify-between gap-3 text-xs ${
+            isFullscreen ? 'sticky top-0 z-20 backdrop-blur-xs shadow-xs px-6 sm:px-10' : ''
+          }`}>
             <div className="flex items-center space-x-2">
               <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold shadow-2xs">
                 {currentDeck.subjectName}
@@ -596,7 +615,7 @@ export const TeachingSlideDeck: React.FC = () => {
 
               {/* Presentation Slide-Show Teaching Button (สื่อการสอน) */}
               <button
-                onClick={() => setShowPresentationMode(true)}
+                onClick={handleOpenPresentation}
                 className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border border-amber-600 font-extrabold transition-all text-xs shadow-xs active:scale-95 cursor-pointer"
                 title="เปิดโหมดนำเสนอสื่อการสอนแบบสไลด์เต็มจอสำหรับเรื่องนี้"
               >
@@ -607,10 +626,15 @@ export const TeachingSlideDeck: React.FC = () => {
               {/* Fullscreen toggle */}
               <button
                 onClick={toggleFullscreen}
-                className="p-1.5 rounded-lg bg-white border border-amber-200 text-slate-600 hover:bg-amber-50 transition-all"
-                title={isFullscreen ? 'ออกจากโหมดเต็มจอ' : 'โหมดเต็มจอ (สำหรับฉายโปรเจกเตอร์)'}
+                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border transition-all text-xs font-bold cursor-pointer ${
+                  isFullscreen
+                    ? 'bg-rose-600 text-white border-rose-700 hover:bg-rose-700'
+                    : 'bg-white border-amber-200 text-slate-600 hover:bg-amber-50'
+                }`}
+                title={isFullscreen ? 'ออกจากโหมดเต็มจอ (Esc)' : 'ขยายเต็มหน้าจอ'}
               >
                 {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                {isFullscreen && <span>ออกเต็มจอ</span>}
               </button>
             </div>
           </div>
@@ -657,7 +681,9 @@ export const TeachingSlideDeck: React.FC = () => {
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            className="p-4 sm:p-10 space-y-6 sm:space-y-8 min-h-[380px] sm:min-h-[480px] touch-pan-y"
+            className={`space-y-6 sm:space-y-8 min-h-[380px] sm:min-h-[480px] touch-pan-y ${
+              isFullscreen ? 'max-w-7xl mx-auto px-6 sm:px-12 py-6 sm:py-8' : 'p-4 sm:p-10'
+            }`}
           >
             
             {/* Mobile swipe and indicator banner */}
@@ -676,11 +702,15 @@ export const TeachingSlideDeck: React.FC = () => {
                 <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                 <span>นักธรรมชั้นตรี • สื่อการสอนชุดเก็งสอบสนามหลวง</span>
               </div>
-              <h2 className="text-xl sm:text-3xl font-extrabold text-slate-800 leading-snug">
+              <h2 className={`font-extrabold text-slate-800 leading-snug ${
+                isFullscreen ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-3xl'
+              }`}>
                 {currentSlide.title}
               </h2>
               {currentSlide.subtitle && (
-                <p className="text-xs sm:text-base text-amber-800/80 font-medium">
+                <p className={`text-amber-800/80 font-medium ${
+                  isFullscreen ? 'text-base sm:text-xl' : 'text-xs sm:text-base'
+                }`}>
                   {currentSlide.subtitle}
                 </p>
               )}
@@ -689,7 +719,9 @@ export const TeachingSlideDeck: React.FC = () => {
             {/* Slide Bullet Points */}
             <div className="space-y-3.5">
               {currentSlide.bulletPoints.map((point, idx) => (
-                <div key={idx} className="flex items-start space-x-3 text-slate-700 text-sm sm:text-base leading-relaxed">
+                <div key={idx} className={`flex items-start space-x-3 text-slate-700 leading-relaxed ${
+                  isFullscreen ? 'text-base sm:text-xl' : 'text-sm sm:text-base'
+                }`}>
                   <div className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
                     {idx + 1}
                   </div>

@@ -96,7 +96,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
 
   const toggleNativeFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
-      stageRef.current?.requestFullscreen?.().catch(() => {});
+      document.documentElement.requestFullscreen?.().catch(() => {});
     } else {
       document.exitFullscreen?.().catch(() => {});
     }
@@ -396,9 +396,9 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
         {currentSlide && (
           <div className="flex-1 flex flex-col overflow-hidden">
             {/* Big Clear Slide Heading */}
-            <div className="px-6 sm:px-10 lg:px-14 pt-5 sm:pt-7 pb-4 border-b border-amber-200/70 bg-gradient-to-r from-amber-50/80 via-white to-orange-50/40 shrink-0">
-              <div className="flex items-center justify-between gap-3 mb-1.5">
-                <span className="px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-extrabold">
+            <div className="px-6 sm:px-10 lg:px-14 pt-4 sm:pt-5 pb-3 border-b border-amber-200/70 bg-gradient-to-r from-amber-50/80 via-white to-orange-50/40 shrink-0">
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <span className="px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-extrabold">
                   {currentSlide.categoryTag}
                 </span>
                 {revealMode && (
@@ -412,14 +412,14 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
               </div>
               <h2
                 className={`font-extrabold text-slate-950 leading-tight ${
-                  isXL ? 'text-3xl sm:text-5xl lg:text-[52px]' : 'text-2xl sm:text-4xl lg:text-[42px]'
+                  isXL ? 'text-3xl sm:text-5xl lg:text-[50px]' : 'text-2xl sm:text-4xl lg:text-[40px]'
                 }`}
               >
                 {currentSlide.title}
               </h2>
               {currentSlide.subtitle && (
                 <p
-                  className={`text-amber-800 font-bold mt-1.5 leading-snug ${
+                  className={`text-amber-800 font-bold mt-1 leading-snug ${
                     isXL ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
                   }`}
                 >
@@ -429,16 +429,16 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
             </div>
 
             {/* Edge-to-Edge 2-Column Teaching Canvas */}
-            <div className="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-14 py-5 sm:py-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <div className="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-14 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
               {/* Left Column: Large High-Contrast Bullet Points */}
-              <div className={`${currentSlide.imageUrl ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-4`}>
-                <div className="space-y-3.5">
+              <div className={`${currentSlide.imageUrl ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-3`}>
+                <div className="space-y-3">
                   {currentSlide.bulletPoints.map((point, idx) => {
                     const isVisible = !revealMode || idx < revealedCount;
                     return (
                       <div
                         key={idx}
-                        className={`flex items-start gap-4 p-4 sm:p-5 rounded-2xl border-2 transition-all duration-300 ${
+                        className={`flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 transition-all duration-300 ${
                           isVisible
                             ? 'bg-white border-amber-200/90 shadow-xs opacity-100'
                             : 'bg-slate-100/60 border-dashed border-slate-200 opacity-15 blur-[4px] select-none'
@@ -452,10 +452,10 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
                           {toThaiNum(idx + 1)}
                         </span>
                         <p
-                          className={`flex-1 font-bold text-slate-900 leading-relaxed ${
+                          className={`flex-1 font-bold text-slate-900 ${
                             isXL
-                              ? 'text-xl sm:text-2xl lg:text-[28px] leading-snug'
-                              : 'text-lg sm:text-xl lg:text-[23px] leading-relaxed'
+                              ? 'text-xl sm:text-2xl lg:text-[27px] leading-snug'
+                              : 'text-lg sm:text-xl lg:text-[22px] leading-relaxed'
                           }`}
                         >
                           {point}
@@ -492,14 +492,14 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
 
               {/* Right Column: Large Artwork + Readable Key Cards */}
               {currentSlide.imageUrl && (
-                <div className="lg:col-span-5 space-y-4">
-                  <div className="bg-white rounded-3xl border-2 border-amber-200 p-3 shadow-sm">
-                    <div className="rounded-2xl overflow-hidden bg-slate-900/5 flex items-center justify-center max-h-[420px]">
+                <div className="lg:col-span-5 space-y-3.5">
+                  <div className="bg-white rounded-3xl border-2 border-amber-200 p-2.5 shadow-sm">
+                    <div className="rounded-2xl overflow-hidden bg-slate-900/5 flex items-center justify-center max-h-[50vh]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={currentSlide.imageUrl}
                         alt={currentSlide.title}
-                        className="w-full max-h-[420px] object-contain"
+                        className="w-full max-h-[50vh] object-contain"
                       />
                     </div>
                   </div>
