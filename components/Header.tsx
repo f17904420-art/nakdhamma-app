@@ -67,10 +67,10 @@ export const Header: React.FC = () => {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                  className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 ${
                     isActive
-                      ? 'bg-amber-100/80 text-amber-900 border border-amber-300/60 shadow-xs'
-                      : 'text-slate-600 hover:text-amber-700 hover:bg-amber-50/60'
+                      ? 'bg-amber-100 text-amber-950 border border-amber-300 shadow-xs'
+                      : 'text-slate-700 hover:text-amber-800 hover:bg-amber-50'
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${isActive ? 'text-amber-600' : link.color}`} />

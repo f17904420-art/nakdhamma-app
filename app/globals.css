@@ -2,21 +2,24 @@
 
 @layer base {
   :root {
-    --font-sans: 'Kanit', 'Sarabun', sans-serif;
+    --font-sans: 'Noto Sans Thai', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
     --bg-main: #FFFDF7;
     --card-bg: #FFFFFF;
-    --primary-orange: #F59E0B;
-    --primary-gold: #D97706;
-    --accent-mint: #10B981;
-    --accent-sky: #0EA5E9;
-    --accent-rose: #F43F5E;
+    --primary-orange: #D97706;
+    --primary-gold: #B45309;
+    --accent-mint: #059669;
+    --accent-sky: #0284C7;
+    --accent-rose: #E11D48;
   }
 }
 
 body {
   background-color: #FFFDF7;
-  color: #1E293B;
-  font-family: 'Kanit', 'Sarabun', sans-serif;
+  color: #0F172A;
+  font-family: 'Noto Sans Thai', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.65;
+  letter-spacing: 0.005em;
+  text-rendering: optimizeLegibility;
 }
 
 /* Custom Scrollbar */

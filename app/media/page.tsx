@@ -40,100 +40,147 @@ export default function MediaPage() {
   return (
     <div className="space-y-6 sm:space-y-10 pb-16">
       
-      {/* Top Hero Banner (Mobile optimized padding & typography) */}
-      <section className="relative bg-gradient-to-br from-amber-500 via-orange-400 to-yellow-400 p-5 sm:p-12 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-amber-500/20 text-white">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+      {/* Top Hero Banner (High-Contrast Temple Amber + Full Wrapping Menus) */}
+      <section className="relative bg-gradient-to-br from-[#7C2D12] via-[#9A3412] to-[#B45309] p-6 sm:p-10 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-amber-900/20 text-white border border-amber-700/40">
+        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-amber-300/15 rounded-full blur-3xl pointer-events-none" />
         
-        <div className="max-w-3xl space-y-3.5 sm:space-y-4 relative z-10">
-          <div className="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-md border border-white/30 px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-white shadow-xs">
-            <Presentation className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-200 shrink-0" />
-            <span className="truncate">คลังสื่อการสอนและสไลด์บรรยาย • ธรรมศึกษาและนักธรรมชั้นตรี</span>
+        <div className="space-y-5 relative z-10">
+          <div className="max-w-4xl space-y-3.5">
+            <div className="inline-flex items-center space-x-2 bg-black/25 backdrop-blur-md border border-amber-300/40 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-amber-100 shadow-xs">
+              <Presentation className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>คลังสื่อการสอนและสไลด์บรรยาย • ธรรมศึกษาและนักธรรมชั้นตรี</span>
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-snug tracking-normal text-white">
+              สื่อการสอนและสไลด์ช่วยสอน{' '}
+              <span className="text-amber-300 underline decoration-amber-300/80 decoration-2 underline-offset-8">
+                ธรรมศึกษาและนักธรรมชั้นตรี
+              </span>
+            </h1>
+
+            <p className="text-amber-50/95 text-sm sm:text-base lg:text-[17px] leading-relaxed font-medium">
+              อิงตามหลักสูตรธรรมศึกษา ชั้นตรี ฉบับปรับปรุง พุทธศักราช ๒๕๕๗ สำนักงานแม่กองธรรมสนามหลวง และหลักสูตรนักธรรมชั้นตรี ครบถ้วนทั้งธรรมวิภาค, เบญจศีลเบญจธรรม/วินัยมุข, พุทธประวัติ (๕ กาล ๑๓ ปริเฉท), ศาสนพิธี และเรียงความแก้กระทู้ธรรม พร้อมระบบสไลด์ฉายในชั้นเรียน ผังมโนทัศน์ แฟลชการ์ด และไฟล์หนังสือเรียนฉบับทางการ
+            </p>
           </div>
 
-          <h1 className="text-2xl sm:text-5xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm">
-            สื่อการสอนและสไลด์ช่วยสอน <br className="hidden sm:inline" />
-            <span className="text-amber-100 underline decoration-yellow-300 decoration-wavy underline-offset-6 sm:underline-offset-8">
-              ธรรมศึกษาและนักธรรมชั้นตรี
-            </span>
-          </h1>
+          {/* All 6 Media Sub-Menus (Full Width, Wrapping — Zero Clipping!) */}
+          <div className="space-y-3 pt-1">
+            <div className="text-xs font-bold text-amber-200 tracking-wide">
+              เมนูสื่อการสอนทั้งหมด (๖ หมวด):
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <button
+                onClick={() => setActiveTab('slides')}
+                className={`flex items-center space-x-2.5 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-left ${
+                  activeTab === 'slides'
+                    ? 'bg-white text-amber-950 ring-2 ring-amber-300 shadow-lg'
+                    : 'bg-black/25 text-white border border-white/25 hover:bg-black/35'
+                }`}
+              >
+                <Presentation className={`w-4 h-4 shrink-0 ${activeTab === 'slides' ? 'text-amber-700' : 'text-amber-300'}`} />
+                <span>สไลด์ช่วยสอน ({toThaiNum(totalDecks)} ชุด {toThaiNum(totalSlides)} สไลด์)</span>
+              </button>
 
-          <p className="text-amber-50 text-xs sm:text-base leading-relaxed font-medium">
-            อิงตามหลักสูตรธรรมศึกษา ชั้นตรี ฉบับปรับปรุง พุทธศักราช ๒๕๕๗ สำนักงานแม่กองธรรมสนามหลวง และหลักสูตรนักธรรมชั้นตรี ครบถ้วนทั้งธรรมวิภาค, เบญจศีลเบญจธรรม/วินัยมุข, พุทธประวัติ (๕ กาล ๑๓ ปริเฉท), ศาสนพิธี และเรียงความแก้กระทู้ธรรม พร้อมระบบสไลด์ฉายในชั้นเรียน ผังมโนทัศน์ แฟลชการ์ด และไฟล์หนังสือเรียนฉบับทางการ
-          </p>
+              <button
+                onClick={() => setActiveTab('introductions')}
+                className={`flex items-center space-x-2.5 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-left ${
+                  activeTab === 'introductions'
+                    ? 'bg-white text-amber-950 ring-2 ring-amber-300 shadow-lg'
+                    : 'bg-black/25 text-white border border-white/25 hover:bg-black/35'
+                }`}
+              >
+                <BookOpen className={`w-4 h-4 shrink-0 ${activeTab === 'introductions' ? 'text-amber-700' : 'text-amber-300'}`} />
+                <span>บทนำ ๕ หมวดวิชา & โครงสร้าง</span>
+              </button>
 
-          {/* Quick tab shortcuts (Scrollable touch row on mobile) */}
-          <div className="flex items-center gap-2 sm:gap-2.5 pt-2 sm:pt-3 overflow-x-auto pb-1.5 -mx-1 px-1 no-scrollbar">
-            <button
-              onClick={() => setActiveTab('slides')}
-              className={`shrink-0 whitespace-nowrap flex items-center space-x-1.5 sm:space-x-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md active:scale-95 ${
-                activeTab === 'slides'
-                  ? 'bg-white text-amber-900 shadow-black/10'
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
+              <button
+                onClick={() => setActiveTab('flashcards')}
+                className={`flex items-center space-x-2.5 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-left ${
+                  activeTab === 'flashcards'
+                    ? 'bg-white text-amber-950 ring-2 ring-amber-300 shadow-lg'
+                    : 'bg-black/25 text-white border border-white/25 hover:bg-black/35'
+                }`}
+              >
+                <Sparkles className={`w-4 h-4 shrink-0 ${activeTab === 'flashcards' ? 'text-amber-700' : 'text-amber-300'}`} />
+                <span>บัตรคำจำแม่น ({toThaiNum(totalFlashcards)} ใบ)</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('infographics')}
+                className={`flex items-center space-x-2.5 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-left ${
+                  activeTab === 'infographics'
+                    ? 'bg-white text-amber-950 ring-2 ring-amber-300 shadow-lg'
+                    : 'bg-black/25 text-white border border-white/25 hover:bg-black/35'
+                }`}
+              >
+                <Layers className={`w-4 h-4 shrink-0 ${activeTab === 'infographics' ? 'text-amber-700' : 'text-amber-300'}`} />
+                <span>คลังผังมโนทัศน์ ({toThaiNum(totalInfographics)} ผัง)</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('cheatsheets')}
+                className={`flex items-center space-x-2.5 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-left ${
+                  activeTab === 'cheatsheets'
+                    ? 'bg-white text-amber-950 ring-2 ring-amber-300 shadow-lg'
+                    : 'bg-black/25 text-white border border-white/25 hover:bg-black/35'
+                }`}
+              >
+                <FileText className={`w-4 h-4 shrink-0 ${activeTab === 'cheatsheets' ? 'text-amber-700' : 'text-amber-300'}`} />
+                <span>สรุปย่อ ๕ หมวดวิชา</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('downloads')}
+                className={`flex items-center space-x-2.5 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-left ${
+                  activeTab === 'downloads'
+                    ? 'bg-white text-amber-950 ring-2 ring-amber-300 shadow-lg'
+                    : 'bg-black/25 text-white border border-white/25 hover:bg-black/35'
+                }`}
+              >
+                <Download className={`w-4 h-4 shrink-0 ${activeTab === 'downloads' ? 'text-amber-700' : 'text-amber-300'}`} />
+                <span>หนังสือเรียน & ดาวน์โหลด PDF</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Links to All Other Main Site Menus */}
+          <div className="pt-3 border-t border-white/20 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+            <span className="font-bold text-amber-200 mr-1">ทางลัดเมนูหลักอื่น ๆ:</span>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold border border-white/20 transition-all"
             >
-              <Presentation className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
-              <span>สไลด์ช่วยสอน ({toThaiNum(totalDecks)} ชุด {toThaiNum(totalSlides)} สไลด์)</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('introductions')}
-              className={`shrink-0 whitespace-nowrap flex items-center space-x-1.5 sm:space-x-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md active:scale-95 ${
-                activeTab === 'introductions'
-                  ? 'bg-white text-amber-900 shadow-black/10'
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
+              <ArrowLeft className="w-3.5 h-3.5 text-amber-300" />
+              <span>หน้าหลัก</span>
+            </Link>
+            <Link
+              href="/quiz"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold border border-white/20 transition-all"
             >
-              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
-              <span>บทนำ ๕ หมวดวิชา & โครงสร้าง</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('flashcards')}
-              className={`shrink-0 whitespace-nowrap flex items-center space-x-1.5 sm:space-x-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md active:scale-95 ${
-                activeTab === 'flashcards'
-                  ? 'bg-white text-amber-900 shadow-black/10'
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
+              <Award className="w-3.5 h-3.5 text-emerald-300" />
+              <span>เกมข้อสอบนักธรรม</span>
+            </Link>
+            <Link
+              href="/quiz?tab=past20"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold border border-white/20 transition-all"
             >
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-300 shrink-0" />
-              <span>บัตรคำจำแม่น ({toThaiNum(totalFlashcards)} ใบ)</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('infographics')}
-              className={`shrink-0 whitespace-nowrap flex items-center space-x-1.5 sm:space-x-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md active:scale-95 ${
-                activeTab === 'infographics'
-                  ? 'bg-white text-amber-900 shadow-black/10'
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
+              <Printer className="w-3.5 h-3.5 text-amber-300" />
+              <span>ข้อสอบ ๒๐ ปี ตรี (พิมพ์ได้)</span>
+            </Link>
+            <Link
+              href="/youtube-tutoring"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold border border-white/20 transition-all"
             >
-              <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
-              <span>คลังผังมโนทัศน์ ({toThaiNum(totalInfographics)} ผัง)</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('cheatsheets')}
-              className={`shrink-0 whitespace-nowrap flex items-center space-x-1.5 sm:space-x-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md active:scale-95 ${
-                activeTab === 'cheatsheets'
-                  ? 'bg-white text-amber-900 shadow-black/10'
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
+              <Video className="w-3.5 h-3.5 text-sky-300" />
+              <span>ติวเก็ง YouTube</span>
+            </Link>
+            <Link
+              href="/sermon-guide"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold border border-white/20 transition-all"
             >
-              <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
-              <span>สรุปย่อ ๕ หมวดวิชา</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('downloads')}
-              className={`shrink-0 whitespace-nowrap flex items-center space-x-1.5 sm:space-x-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md active:scale-95 ${
-                activeTab === 'downloads'
-                  ? 'bg-white text-amber-900 shadow-black/10'
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
-            >
-              <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
-              <span>หนังสือเรียน & ดาวน์โหลด PDF</span>
-            </button>
+              <Scroll className="w-3.5 h-3.5 text-rose-300" />
+              <span>โครงสร้างการเทศน์</span>
+            </Link>
           </div>
         </div>
       </section>

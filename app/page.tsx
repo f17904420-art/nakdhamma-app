@@ -16,43 +16,51 @@ export default function Home() {
     <div className="space-y-12 pb-8">
       
       {/* Hero Banner Section */}
-      <section className="relative bg-gradient-to-br from-amber-500 via-orange-400 to-yellow-400 p-8 sm:p-12 rounded-3xl overflow-hidden shadow-xl shadow-amber-500/20 text-white">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative bg-gradient-to-br from-[#7C2D12] via-[#9A3412] to-[#B45309] p-8 sm:p-12 rounded-3xl overflow-hidden shadow-xl shadow-amber-900/20 text-white border border-amber-700/40">
+        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-amber-300/15 rounded-full blur-3xl pointer-events-none" />
         
-        <div className="max-w-3xl space-y-6 relative z-10">
+        <div className="max-w-4xl space-y-5 relative z-10">
           
-          <div className="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-md border border-white/30 px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-xs">
-            <Sparkles className="w-4 h-4 text-yellow-200" />
-            <span>แพลตฟอร์มทบทวนความรู้สนามหลวง ยุคใหม่ พ.ศ. 2569</span>
+          <div className="inline-flex items-center space-x-2 bg-black/25 backdrop-blur-md border border-amber-300/40 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-amber-100 shadow-xs">
+            <Sparkles className="w-4 h-4 text-amber-300" />
+            <span>แพลตฟอร์มทบทวนความรู้สนามหลวง ยุคใหม่ พ.ศ. ๒๕๖๙</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm">
+          <h1 className="text-3xl sm:text-5xl font-extrabold leading-snug text-white">
             เรียนรู้ ทบทวน และเก็งข้อสอบ <br />
-            <span className="text-amber-100 underline decoration-yellow-300 decoration-wavy underline-offset-8">
+            <span className="text-amber-300 underline decoration-amber-300/80 decoration-2 underline-offset-8">
               นักธรรม ตรี - โท - เอก
             </span> ออนไลน์
           </h1>
 
-          <p className="text-amber-50 text-sm sm:text-base leading-relaxed font-medium">
+          <p className="text-amber-50/95 text-sm sm:text-base lg:text-[17px] leading-relaxed font-medium">
             เรียนสนุก เข้าใจง่าย รวมคลังข้อสอบเลือกตอบพร้อมเฉลยละเอียดอ้างอิงพระไตรปิฎก 
-            คลังวิดีโอติวสนามหลวงจาก YouTube และเครื่องมือช่วยจัดโครงสร้างการนำธรรมะไปเทศน์สอน 4 ขั้นตอน
+            คลังวิดีโอติวสนามหลวงจาก YouTube สื่อการสอนสไลด์ฉายในห้องเรียน และเครื่องมือช่วยจัดโครงสร้างการนำธรรมะไปเทศน์สอน ๔ ขั้นตอน
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href="/media"
+              className="flex items-center space-x-2 bg-white hover:bg-amber-50 text-amber-950 font-extrabold px-6 py-3.5 rounded-2xl transition-all shadow-lg shadow-black/15 active:scale-95 text-sm sm:text-base"
+            >
+              <BookOpen className="w-5 h-5 text-amber-700" />
+              <span>เข้าสู่สื่อการสอนและสไลด์</span>
+              <ChevronRight className="w-4 h-4 text-amber-700" />
+            </Link>
+
             <Link
               href="/quiz"
-              className="flex items-center space-x-2 bg-white hover:bg-amber-50 text-amber-900 font-bold px-6 py-3.5 rounded-2xl transition-all shadow-lg shadow-black/10 active:scale-95 text-sm"
+              className="flex items-center space-x-2 bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold px-6 py-3.5 rounded-2xl transition-all shadow-md active:scale-95 text-sm sm:text-base"
             >
-              <Award className="w-5 h-5 text-amber-600" />
+              <Award className="w-5 h-5 text-amber-900" />
               <span>เริ่มทำแบบทดสอบสนามหลวง</span>
-              <ChevronRight className="w-4 h-4 text-amber-600" />
             </Link>
 
             <Link
               href="/sermon-guide"
-              className="flex items-center space-x-2 bg-amber-600/40 hover:bg-amber-600/60 text-white border border-white/40 backdrop-blur-sm px-6 py-3.5 rounded-2xl transition-all text-sm font-bold"
+              className="flex items-center space-x-2 bg-black/25 hover:bg-black/35 text-white border border-white/30 backdrop-blur-sm px-5 py-3.5 rounded-2xl transition-all text-sm sm:text-base font-bold"
             >
-              <Scroll className="w-5 h-5 text-yellow-200" />
+              <Scroll className="w-5 h-5 text-amber-300" />
               <span>คู่มือการจัดโครงสร้างเทศน์</span>
             </Link>
           </div>
@@ -112,8 +120,8 @@ export default function Home() {
                   นักธรรมชั้นโท
                 </h3>
               </div>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                ศึกษาธรรมวิภาคชั้นโท อริยสัจ 4 อนุพุพพิกถา วินัยมุข เล่ม 2 และสิขาบทปาติโมกข์
+              <p className="text-sm text-slate-600 leading-relaxed">
+                ศึกษาธรรมวิภาคชั้นโท อริยสัจ ๔ อนุปุพพีกถา วินัยมุข เล่ม ๒ และสิกขาบทปาติโมกข์
               </p>
             </div>
 
