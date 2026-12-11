@@ -215,17 +215,25 @@ export const TeachingSlideDeck: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentSlideIndex, currentDeck.slides.length, isFullscreen, viewMode, showPresentationMode]);
+  }, [currentSlideIndex, currentDeck.slides.length, isFullscreen, viewMode, showPresentationMode, nextDeckInSubject, prevDeckInSubject]);
 
   const handleNextSlide = () => {
     if (currentSlideIndex < currentDeck.slides.length - 1) {
       setCurrentSlideIndex((prev) => prev + 1);
+    } else if (nextDeckInSubject) {
+      setSelectedDeckId(nextDeckInSubject.id);
+      setCurrentSlideIndex(0);
+      setIsPlaying(false);
     }
   };
 
   const handlePrevSlide = () => {
     if (currentSlideIndex > 0) {
       setCurrentSlideIndex((prev) => prev - 1);
+    } else if (prevDeckInSubject) {
+      setSelectedDeckId(prevDeckInSubject.id);
+      setCurrentSlideIndex(prevDeckInSubject.slides.length - 1);
+      setIsPlaying(false);
     }
   };
 
@@ -1005,15 +1013,15 @@ export const TeachingSlideDeck: React.FC = () => {
             {/* Prev button */}
             <button
               onClick={handlePrevSlide}
-              disabled={currentSlideIndex === 0}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                currentSlideIndex === 0
+              disabled={currentSlideIndex === 0 && !prevDeckInSubject}
+              className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                currentSlideIndex === 0 && !prevDeckInSubject
                   ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
                   : 'bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 shadow-2xs active:scale-95'
               }`}
             >
               <ChevronLeft className="w-4 h-4" />
-              <span>สไลด์ก่อนหน้า</span>
+              <span>{currentSlideIndex === 0 && prevDeckInSubject ? 'บทก่อนหน้า' : 'สไลด์ก่อนหน้า'}</span>
             </button>
 
             {/* Slide thumbnails / dots with completion checkmarks */}
@@ -1062,14 +1070,22 @@ export const TeachingSlideDeck: React.FC = () => {
 
               <button
                 onClick={handleNextSlide}
-                disabled={currentSlideIndex === currentDeck.slides.length - 1}
-                className={`flex items-center space-x-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                  currentSlideIndex === currentDeck.slides.length - 1
+                disabled={currentSlideIndex === currentDeck.slides.length - 1 && !nextDeckInSubject}
+                className={`flex items-center space-x-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  currentSlideIndex === currentDeck.slides.length - 1 && !nextDeckInSubject
                     ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    : currentSlideIndex === currentDeck.slides.length - 1 && nextDeckInSubject
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-95'
                     : 'bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-500/20 active:scale-95'
                 }`}
               >
-                <span>{currentSlideIndex === currentDeck.slides.length - 1 ? 'จบสไลด์บทนี้' : 'สไลด์ถัดไป'}</span>
+                <span>
+                  {currentSlideIndex === currentDeck.slides.length - 1
+                    ? nextDeckInSubject
+                      ? 'ไปบทถัดไป'
+                      : 'จบบทสุดท้ายแล้ว'
+                    : 'สไลด์ถัดไป'}
+                </span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -1080,13 +1096,13 @@ export const TeachingSlideDeck: React.FC = () => {
           <div className="md:hidden sticky bottom-3 mx-3 mt-3 z-30 bg-white/95 backdrop-blur-md border border-amber-300 shadow-lg rounded-2xl p-2 flex items-center justify-between text-xs gap-2">
             <button
               onClick={handlePrevSlide}
-              disabled={currentSlideIndex === 0}
+              disabled={currentSlideIndex === 0 && !prevDeckInSubject}
               className={`px-3 py-2 rounded-xl font-bold flex items-center space-x-1 transition-all ${
-                currentSlideIndex === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-95'
+                currentSlideIndex === 0 && !prevDeckInSubject ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-95'
               }`}
             >
               <ChevronLeft className="w-4 h-4" />
-              <span>ก่อนหน้า</span>
+              <span>{currentSlideIndex === 0 && prevDeckInSubject ? 'บทก่อน' : 'ก่อนหน้า'}</span>
             </button>
 
             <div className="flex items-center space-x-2">
@@ -1108,12 +1124,16 @@ export const TeachingSlideDeck: React.FC = () => {
 
             <button
               onClick={handleNextSlide}
-              disabled={currentSlideIndex === currentDeck.slides.length - 1}
+              disabled={currentSlideIndex === currentDeck.slides.length - 1 && !nextDeckInSubject}
               className={`px-3 py-2 rounded-xl font-bold flex items-center space-x-1 transition-all ${
-                currentSlideIndex === currentDeck.slides.length - 1 ? 'text-slate-300 cursor-not-allowed' : 'text-white bg-amber-600 hover:bg-amber-700 shadow-xs active:scale-95'
+                currentSlideIndex === currentDeck.slides.length - 1 && !nextDeckInSubject
+                  ? 'text-slate-300 cursor-not-allowed'
+                  : currentSlideIndex === currentDeck.slides.length - 1 && nextDeckInSubject
+                  ? 'text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs active:scale-95'
+                  : 'text-white bg-amber-600 hover:bg-amber-700 shadow-xs active:scale-95'
               }`}
             >
-              <span>ถัดไป</span>
+              <span>{currentSlideIndex === currentDeck.slides.length - 1 && nextDeckInSubject ? 'บทถัดไป' : 'ถัดไป'}</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -1297,9 +1317,15 @@ export const TeachingSlideDeck: React.FC = () => {
       {showPresentationMode && (
         <SlidePresentationModal
           deck={currentDeck}
+          decks={activeSubjectDecks}
+          currentDeckIndex={currentDeckInSubjectIndex}
           initialSlideIndex={currentSlideIndex}
           onClose={() => setShowPresentationMode(false)}
           onSyncSlideIndex={(idx) => setCurrentSlideIndex(idx)}
+          onSelectDeck={(deckId) => {
+            setSelectedDeckId(deckId);
+            setCurrentSlideIndex(0);
+          }}
         />
       )}
 

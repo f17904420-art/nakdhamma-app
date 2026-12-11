@@ -21,13 +21,17 @@ import {
   RotateCcw,
   ZoomIn,
   ZoomOut,
+  ArrowRight,
 } from 'lucide-react';
 
 interface SlidePresentationModalProps {
   deck: SlideDeck;
+  decks: SlideDeck[];
+  currentDeckIndex: number;
   initialSlideIndex: number;
   onClose: () => void;
   onSyncSlideIndex?: (index: number) => void;
+  onSelectDeck?: (deckId: string) => void;
 }
 
 const toThaiNum = (n: number) => n.toString().replace(/\d/g, (d) => '๐๑๒๓๔๕๖๗๘๙'[Number(d)]);
@@ -36,11 +40,14 @@ type FontScale = 'large' | 'xlarge';
 
 export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
   deck,
+  decks,
+  currentDeckIndex,
   initialSlideIndex,
   onClose,
   onSyncSlideIndex,
+  onSelectDeck,
 }) => {
-  // Frames: 0 = Cover, 1..N = deck.slides[0..N-1], N+1 = Summary
+  // Frames per chapter: 0 = Cover, 1..N = deck.slides[0..N-1], N+1 = Summary
   const totalFrames = deck.slides.length + 2;
   const [frameIndex, setFrameIndex] = useState<number>(initialSlideIndex + 1);
   const [fontScale, setFontScale] = useState<FontScale>('large');
@@ -55,6 +62,29 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
   const stageRef = useRef<HTMLDivElement>(null);
   const toolsMenuRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
+  const pendingDeckTargetFrameRef = useRef<'cover' | 'first' | 'last' | null>(null);
+  const prevDeckIdRef = useRef<string>(deck.id);
+
+  const prevDeck: SlideDeck | null = currentDeckIndex > 0 ? decks[currentDeckIndex - 1] : null;
+  const nextDeck: SlideDeck | null =
+    currentDeckIndex >= 0 && currentDeckIndex < decks.length - 1 ? decks[currentDeckIndex + 1] : null;
+
+  // When deck changes continuously inside presentation mode, jump to the desired frame cleanly
+  useEffect(() => {
+    if (prevDeckIdRef.current !== deck.id) {
+      prevDeckIdRef.current = deck.id;
+      const target = pendingDeckTargetFrameRef.current || 'cover';
+      pendingDeckTargetFrameRef.current = null;
+      if (target === 'last') {
+        setFrameIndex(deck.slides.length + 1);
+      } else if (target === 'first') {
+        setFrameIndex(1);
+      } else {
+        setFrameIndex(0);
+      }
+      setRevealedCount(1);
+    }
+  }, [deck.id, deck.slides.length]);
 
   const isCover = frameIndex === 0;
   const isSummary = frameIndex === totalFrames - 1;
@@ -82,7 +112,6 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  // Close tools dropdown on outside click
   useEffect(() => {
     if (!showToolsMenu) return;
     const handleOutside = (e: MouseEvent) => {
@@ -102,31 +131,51 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
     }
   }, []);
 
+  const switchToDeck = useCallback(
+    (targetDeck: SlideDeck, startAt: 'cover' | 'first' | 'last' = 'cover') => {
+      if (!onSelectDeck) return;
+      pendingDeckTargetFrameRef.current = startAt;
+      onSelectDeck(targetDeck.id);
+    },
+    [onSelectDeck]
+  );
+
   const goNext = useCallback(() => {
     if (currentSlide && revealMode && revealedCount < currentSlide.bulletPoints.length) {
       setRevealedCount((c) => c + 1);
       return;
     }
-    setFrameIndex((prev) => (prev < totalFrames - 1 ? prev + 1 : prev));
-  }, [currentSlide, revealMode, revealedCount, totalFrames]);
+    if (frameIndex < totalFrames - 1) {
+      setFrameIndex((prev) => prev + 1);
+    } else if (nextDeck && onSelectDeck) {
+      // Seamlessly continue to next chapter!
+      switchToDeck(nextDeck, 'cover');
+    }
+  }, [currentSlide, revealMode, revealedCount, frameIndex, totalFrames, nextDeck, onSelectDeck, switchToDeck]);
 
   const goPrev = useCallback(() => {
-    setFrameIndex((prev) => (prev > 0 ? prev - 1 : prev));
-  }, []);
+    if (frameIndex > 0) {
+      setFrameIndex((prev) => prev - 1);
+    } else if (prevDeck && onSelectDeck) {
+      // Seamlessly return to previous chapter's last slide!
+      switchToDeck(prevDeck, 'last');
+    }
+  }, [frameIndex, prevDeck, onSelectDeck, switchToDeck]);
 
+  // Auto-play timer (also transitions smoothly into next chapter!)
   useEffect(() => {
     if (!autoPlay) return;
     const t = setInterval(() => {
-      setFrameIndex((prev) => {
-        if (prev >= totalFrames - 1) {
-          setAutoPlay(false);
-          return prev;
-        }
-        return prev + 1;
-      });
+      if (frameIndex < totalFrames - 1) {
+        setFrameIndex((prev) => prev + 1);
+      } else if (nextDeck && onSelectDeck) {
+        switchToDeck(nextDeck, 'cover');
+      } else {
+        setAutoPlay(false);
+      }
     }, 8000);
     return () => clearInterval(t);
-  }, [autoPlay, totalFrames]);
+  }, [autoPlay, frameIndex, totalFrames, nextDeck, onSelectDeck, switchToDeck]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -169,6 +218,11 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
   const progressPct = ((frameIndex + 1) / totalFrames) * 100;
   const isXL = fontScale === 'xlarge';
 
+  const canGoPrev = frameIndex > 0 || !!prevDeck;
+  const isWaitingReveal =
+    !!currentSlide && revealMode && revealedCount < currentSlide.bulletPoints.length;
+  const canGoNext = frameIndex < totalFrames - 1 || isWaitingReveal || !!nextDeck;
+
   return (
     <div
       ref={stageRef}
@@ -176,8 +230,13 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
     >
       {/* ULTRA-CLEAN MINIMAL TOP BAR */}
       <header className="bg-white/95 backdrop-blur-xs border-b border-amber-200/80 px-4 sm:px-6 py-2 flex items-center justify-between gap-3 shrink-0 z-30">
-        {/* Left: Clean Subject & Slide Counter */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        {/* Left: Chapter + Slide Counter & Title */}
+        <div className="flex items-center gap-2 min-w-0">
+          {decks.length > 1 && currentDeckIndex >= 0 && (
+            <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-xs sm:text-sm font-extrabold shrink-0">
+              บท {toThaiNum(currentDeckIndex + 1)}/{toThaiNum(decks.length)}
+            </span>
+          )}
           <span className="px-3 py-1 rounded-full bg-amber-500 text-white text-xs sm:text-sm font-extrabold shrink-0">
             {isCover
               ? 'หน้าปก'
@@ -190,9 +249,9 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
           </span>
         </div>
 
-        {/* Right: Only 3 Clean, Easy-to-Understand Controls */}
+        {/* Right: 3 Clean Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* 1. Font Size Toggle (ใหญ่ / ใหญ่พิเศษ) */}
+          {/* 1. Font Size Toggle */}
           <button
             onClick={() => setFontScale((s) => (s === 'large' ? 'xlarge' : 'large'))}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
@@ -206,7 +265,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
             <span>{isXL ? 'ตัวใหญ่พิเศษ' : 'ขยายตัวอักษร'}</span>
           </button>
 
-          {/* 2. Clean Tools Dropdown (keeps top bar uncluttered!) */}
+          {/* 2. Clean Tools Dropdown */}
           <div className="relative" ref={toolsMenuRef}>
             <button
               onClick={() => setShowToolsMenu((v) => !v)}
@@ -222,7 +281,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
             </button>
 
             {showToolsMenu && (
-              <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 space-y-1 z-50 text-slate-800">
+              <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 space-y-1 z-50 text-slate-800">
                 {currentSlide && (
                   <button
                     onClick={() => {
@@ -272,7 +331,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
                   className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-50 transition-all cursor-pointer"
                 >
                   <Layers className="w-4 h-4 text-amber-600" />
-                  <span>สารบัญสไลด์ทั้งหมด</span>
+                  <span>สารบัญสไลด์ & เปลี่ยนบทเรียน</span>
                 </button>
 
                 <button
@@ -286,7 +345,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
                 >
                   <span className="flex items-center gap-2">
                     {autoPlay ? <Pause className="w-4 h-4 text-rose-600" /> : <Play className="w-4 h-4 text-slate-600" />}
-                    <span>เล่นสไลด์อัตโนมัติ</span>
+                    <span>เล่นสไลด์อัตโนมัติ (ต่อเนื่อง)</span>
                   </span>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100">
                     {autoPlay ? 'เปิด' : 'ปิด'}
@@ -311,7 +370,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
             )}
           </div>
 
-          {/* 4. Close Button */}
+          {/* 3. Close Button */}
           <button
             onClick={() => {
               if (document.fullscreenElement) {
@@ -336,7 +395,7 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
         />
       </div>
 
-      {/* EDGE-TO-EDGE FULL-VIEWPORT SLIDE STAGE (Zero wasted dark margins!) */}
+      {/* EDGE-TO-EDGE FULL-VIEWPORT SLIDE STAGE */}
       <main
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -347,7 +406,12 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
           <div className="flex-1 flex flex-col items-center justify-center text-center px-6 sm:px-14 py-8 space-y-6 overflow-y-auto">
             <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-amber-500 text-white text-sm sm:text-lg font-extrabold shadow-sm">
               <Sparkles className="w-5 h-5" />
-              <span>{deck.grade} • {deck.subjectName}</span>
+              <span>
+                {deck.grade} • {deck.subjectName}
+                {decks.length > 1 && currentDeckIndex >= 0
+                  ? ` • บทที่ ${toThaiNum(currentDeckIndex + 1)} จาก ${toThaiNum(decks.length)}`
+                  : ''}
+              </span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight max-w-5xl">
@@ -551,13 +615,13 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
           </div>
         )}
 
-        {/* SUMMARY SLIDE */}
+        {/* SUMMARY SLIDE (WITH SEAMLESS NEXT-CHAPTER CONTINUATION!) */}
         {isSummary && (
           <div className="flex-1 flex flex-col px-6 sm:px-12 lg:px-16 py-8 overflow-y-auto space-y-6 bg-gradient-to-br from-emerald-50/70 via-white to-amber-50/70">
             <div className="text-center space-y-2 border-b-2 border-emerald-200 pb-5">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-600 text-white text-sm sm:text-base font-extrabold">
                 <CheckCircle2 className="w-5 h-5" />
-                <span>สรุปทบทวนท้ายบทเรียน</span>
+                <span>สรุปหัวใจสำคัญท้ายบทเรียน</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900">
                 {deck.title}
@@ -584,17 +648,43 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
               ))}
             </div>
 
-            <div className="flex items-center justify-center gap-4 pt-2">
+            {/* Next Chapter Seamless Banner */}
+            {nextDeck && onSelectDeck && (
+              <div className="max-w-4xl mx-auto w-full bg-gradient-to-r from-[#7C2D12] via-[#9A3412] to-[#B45309] text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="text-center sm:text-left">
+                  <div className="text-xs sm:text-sm font-bold text-amber-200">
+                    เรียนต่อเนื่องในบทถัดไป (บทที่ {toThaiNum(currentDeckIndex + 2)}/{toThaiNum(decks.length)})
+                  </div>
+                  <div className="text-lg sm:text-2xl font-extrabold mt-0.5">
+                    {nextDeck.title}
+                  </div>
+                </div>
+                <button
+                  onClick={() => switchToDeck(nextDeck, 'cover')}
+                  className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white hover:bg-amber-50 text-amber-950 font-extrabold text-base sm:text-lg shadow-md transition-all active:scale-95 cursor-pointer"
+                >
+                  <span>ไปบทถัดไปทันที</span>
+                  <ArrowRight className="w-5 h-5 text-amber-700" />
+                </button>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
               <button
                 onClick={() => setFrameIndex(0)}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white border-2 border-amber-300 text-amber-900 font-extrabold text-base sm:text-lg hover:bg-amber-50 cursor-pointer"
               >
                 <RotateCcw className="w-5 h-5" />
-                <span>กลับหน้าปก</span>
+                <span>ทบทวนบทนี้อีกครั้ง</span>
               </button>
               <button
-                onClick={onClose}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base sm:text-lg shadow-sm cursor-pointer"
+                onClick={() => {
+                  if (document.fullscreenElement) {
+                    document.exitFullscreen?.().catch(() => {});
+                  }
+                  onClose();
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-base sm:text-lg shadow-sm cursor-pointer"
               >
                 <CheckCircle2 className="w-5 h-5" />
                 <span>จบการนำเสนอ</span>
@@ -603,11 +693,11 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
           </div>
         )}
 
-        {/* CLEAN SLIDE JUMP DRAWER */}
+        {/* SLIDE & CHAPTER JUMP DRAWER */}
         {showSlideDrawer && (
           <div className="absolute inset-y-0 right-0 z-40 w-80 sm:w-96 bg-white border-l-2 border-amber-200 p-5 flex flex-col shadow-2xl">
             <div className="flex items-center justify-between border-b border-amber-100 pb-3 mb-3">
-              <span className="text-base font-extrabold text-amber-950">สารบัญสไลด์ในบทนี้</span>
+              <span className="text-base font-extrabold text-amber-950">สารบัญสไลด์ & บทเรียน</span>
               <button
                 onClick={() => setShowSlideDrawer(false)}
                 className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 cursor-pointer"
@@ -615,65 +705,106 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto space-y-2">
-              <button
-                onClick={() => {
-                  setFrameIndex(0);
-                  setShowSlideDrawer(false);
-                }}
-                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                  frameIndex === 0 ? 'bg-amber-500 text-white' : 'bg-amber-50/70 hover:bg-amber-100 text-slate-800'
-                }`}
-              >
-                หน้าปก: {deck.title}
-              </button>
-              {deck.slides.map((s, idx) => (
+            <div className="flex-1 overflow-y-auto space-y-4">
+              {/* Slides in current chapter */}
+              <div className="space-y-1.5">
+                <div className="text-xs font-extrabold text-amber-800 uppercase tracking-wider px-1">
+                  สไลด์ในบทปัจจุบัน
+                </div>
                 <button
-                  key={s.id}
                   onClick={() => {
-                    setFrameIndex(idx + 1);
+                    setFrameIndex(0);
                     setShowSlideDrawer(false);
                   }}
                   className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                    frameIndex === idx + 1
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-slate-50 hover:bg-amber-50 text-slate-800'
+                    frameIndex === 0 ? 'bg-amber-500 text-white' : 'bg-amber-50/70 hover:bg-amber-100 text-slate-800'
                   }`}
                 >
-                  {toThaiNum(idx + 1)}. {s.title}
+                  หน้าปก: {deck.title}
                 </button>
-              ))}
-              <button
-                onClick={() => {
-                  setFrameIndex(totalFrames - 1);
-                  setShowSlideDrawer(false);
-                }}
-                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                  frameIndex === totalFrames - 1
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900'
-                }`}
-              >
-                สรุปท้ายบทเรียน
-              </button>
+                {deck.slides.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    onClick={() => {
+                      setFrameIndex(idx + 1);
+                      setShowSlideDrawer(false);
+                    }}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                      frameIndex === idx + 1
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-slate-50 hover:bg-amber-50 text-slate-800'
+                    }`}
+                  >
+                    {toThaiNum(idx + 1)}. {s.title}
+                  </button>
+                ))}
+                <button
+                  onClick={() => {
+                    setFrameIndex(totalFrames - 1);
+                    setShowSlideDrawer(false);
+                  }}
+                  className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                    frameIndex === totalFrames - 1
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900'
+                  }`}
+                >
+                  สรุปหัวใจสำคัญท้ายบท
+                </button>
+              </div>
+
+              {/* All Chapters in this Subject */}
+              {decks.length > 1 && onSelectDeck && (
+                <div className="space-y-1.5 pt-3 border-t border-amber-100">
+                  <div className="text-xs font-extrabold text-slate-600 uppercase tracking-wider px-1">
+                    เปลี่ยนบทเรียนทั้งหมดในวิชานี้ ({toThaiNum(decks.length)} บท)
+                  </div>
+                  {decks.map((d, idx) => {
+                    const isCurrent = d.id === deck.id;
+                    return (
+                      <button
+                        key={d.id}
+                        onClick={() => {
+                          if (!isCurrent) {
+                            switchToDeck(d, 'cover');
+                          }
+                          setShowSlideDrawer(false);
+                        }}
+                        className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                          isCurrent
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-slate-50 hover:bg-amber-50 text-slate-800'
+                        }`}
+                      >
+                        <span className={`w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${
+                          isCurrent ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900'
+                        }`}>
+                          {toThaiNum(idx + 1)}
+                        </span>
+                        <span className="line-clamp-1">{d.title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         )}
       </main>
 
-      {/* SIMPLE, CLEAN BOTTOM NAVIGATION BAR */}
+      {/* SIMPLE, CONTINUOUS BOTTOM NAVIGATION BAR */}
       <footer className="bg-white border-t border-amber-200/80 px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3 shrink-0 z-30">
         <button
           onClick={goPrev}
-          disabled={frameIndex === 0}
+          disabled={!canGoPrev}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-800 text-sm sm:text-base font-extrabold transition-all cursor-pointer"
         >
           <ChevronLeft className="w-5 h-5" />
-          <span>ก่อนหน้า</span>
+          <span>{frameIndex === 0 && prevDeck ? 'บทก่อนหน้า' : 'ก่อนหน้า'}</span>
         </button>
 
         {/* Simple Dot Indicators */}
-        <div className="flex items-center gap-2 overflow-x-auto max-w-[50vw] py-1">
+        <div className="flex items-center gap-2 overflow-x-auto max-w-[45vw] py-1">
           {Array.from({ length: totalFrames }).map((_, idx) => (
             <button
               key={idx}
@@ -688,17 +819,20 @@ export const SlidePresentationModal: React.FC<SlidePresentationModalProps> = ({
 
         <button
           onClick={goNext}
-          disabled={
-            frameIndex === totalFrames - 1 &&
-            (!revealMode || !currentSlide || revealedCount >= currentSlide.bulletPoints.length)
-          }
-          className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white disabled:opacity-30 text-sm sm:text-base font-extrabold shadow-xs transition-all cursor-pointer"
+          disabled={!canGoNext}
+          className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-white disabled:opacity-30 text-sm sm:text-base font-extrabold shadow-xs transition-all cursor-pointer ${
+            frameIndex === totalFrames - 1 && nextDeck
+              ? 'bg-emerald-600 hover:bg-emerald-700'
+              : 'bg-amber-500 hover:bg-amber-600'
+          }`}
         >
           <span>
-            {currentSlide && revealMode && revealedCount < currentSlide.bulletPoints.length
+            {isWaitingReveal && currentSlide
               ? `เผยข้อถัดไป (${toThaiNum(revealedCount + 1)}/${toThaiNum(currentSlide.bulletPoints.length)})`
+              : frameIndex === totalFrames - 1 && nextDeck
+              ? `ไปบทถัดไป (บท ${toThaiNum(currentDeckIndex + 2)})`
               : frameIndex === totalFrames - 1
-              ? 'จบสไลด์'
+              ? 'จบบทสุดท้ายแล้ว'
               : 'ถัดไป'}
           </span>
           <ChevronRight className="w-5 h-5" />
