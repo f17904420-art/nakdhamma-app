@@ -373,32 +373,10 @@ export const TeachingSlideDeck: React.FC = () => {
 
           {/* Mode Controls: Study Mode & View Mode */}
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Self-Study vs Presenter Mode */}
-            <div className="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
-              <button
-                onClick={() => setStudyMode('self')}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg transition-all ${
-                  studyMode === 'self'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-emerald-800'
-                }`}
-                title="โหมดสำหรับผู้เรียนเปิดศึกษาและบันทึกความก้าวหน้าด้วยตนเอง"
-              >
-                <GraduationCap className="w-3.5 h-3.5" />
-                <span>โหมดเรียนรู้เปิดเอง</span>
-              </button>
-              <button
-                onClick={() => setStudyMode('presenter')}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg transition-all ${
-                  studyMode === 'presenter'
-                    ? 'bg-amber-500 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-amber-800'
-                }`}
-                title="โหมดฉายสไลด์ในห้องเรียนพร้อมเครื่องมือผู้บรรยาย"
-              >
-                <Presentation className="w-3.5 h-3.5" />
-                <span>โหมดฉายสไลด์</span>
-              </button>
+            {/* Self-Study Mode Badge */}
+            <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-xs">
+              <GraduationCap className="w-3.5 h-3.5" />
+              <span>โหมดเรียนรู้เปิดเอง</span>
             </div>
 
             {/* View Mode Toggle */}
